@@ -516,7 +516,7 @@ function buildWorld() {
     // guidage
     const d = DOORS[W.target];
     if (d && W.target < 4) {
-      W.beam.visible = W.ring.visible = true; W.beam.position.set(d.x, 23, d.z + (d.id === 1 ? -1 : d.id === 0 ? 1 : 0)); W.ring.position.set(d.x, .12, d.z); W.ring.scale.setScalar(1 + Math.sin(G.time * 3) * .12); W.beam.scale.set(1 + Math.sin(G.time * 2) * .08, 1, 1 + Math.sin(G.time * 2) * .08);
+      W.beam.visible = false; W.ring.visible = true; W.ring.position.set(d.x, .12, d.z); W.ring.scale.setScalar(1 + Math.sin(G.time * 3) * .12);
       const ax = d.x - W.pos.x, az = d.z - W.pos.z, ad = Math.hypot(ax, az); W.arrow.visible = ad > 10; W.arrow.scale.setScalar(.7); W.arrow.position.set(W.pos.x, W.pos.y + 3.5 + Math.sin(G.time * 4) * .12, W.pos.z); W.arrow.rotation.y = Math.atan2(ax, az); W.arrowMat.opacity = clamp((ad - 10) / 14, 0, .9);
     } else { W.beam.visible = W.ring.visible = W.arrow.visible = false; }
     W.qSign.rotation.y = Math.sin(G.time * 1.5) * .2; W.qSign.position.y = 5.2 + Math.sin(G.time * 2) * .12;

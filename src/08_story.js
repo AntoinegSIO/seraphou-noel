@@ -49,7 +49,7 @@ function enterWorld(first) {
   let x = -8, z = 9, yaw = -1.57;
   if (G.step > 0) { const d = DOORS[G.step - 1], n = DOORS[Math.min(G.step, 3)]; x = d.ex; z = d.ez; yaw = d.sy !== undefined ? d.sy : Math.atan2(n.x - x, n.z - z); }
   W.place(x, z, yaw); W.pad.reset(); $('act').onclick = onAct;
-  if (first) { introT = [setTimeout(() => { W.say('me', 'Mission Noël : c\'est parti ! 🎅', 3000); }, 900), setTimeout(() => { W.say('girl', 'Suis le rayon doré… et fais attention où tu marches ! 😏', 4000); }, 3200)]; }
+  if (first) { introT = [setTimeout(() => { W.say('me', 'Mission Noël : c\'est parti ! 🎅', 3000); }, 900), setTimeout(() => { W.say('girl', 'Suis la flèche dorée… et fais attention où tu marches ! 😏', 4000); }, 3200)]; }
   else { setTimeout(() => W.say('girl', pick(['Allez, direction la suite ! 😄', 'Tu as encore de l\'énergie ? Moi, j\'ai les pieds gelés !', 'Je te suis… de très près. 😏']), 3200), 1200); }
 }
 function onAct() { if (busy || !W || W.paused) return; if (W.inDoor === W.target) runStep(W.target); }
