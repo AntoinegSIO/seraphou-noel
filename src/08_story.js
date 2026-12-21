@@ -3,17 +3,17 @@
    Déroulé de l'aventure : accueil, monde, épreuves, cadeaux, final
    ===================================================================== */
 let introT = [], W = null, worldReady = false, busy = false, pendingStart = false, started = false;
-const OBJ = ['Direction la maison de Noël : une partie de mémoire t\'attend 🧠', 'Rends-toi à l\'atelier des robots 🤖', 'Trouve la maison mystérieuse 🔎', 'Rejoins la place de Noël, c\'est le dernier défi ! 💚'];
+const OBJ = ['Direction la maison de Noël : une partie de mémoire t\'attend 🧠', 'Rends-toi à l\'atelier : Moon te défie au Puissance 4 ! 🔴🟡', 'Trouve la maison mystérieuse 🔎', 'Rejoins la place de Noël, c\'est le dernier défi ! 💚'];
 const FACT = [makeG1, makeG2, makeG3, makeG4];
 const VICT = [
   { icon: '🧠', title: 'PAS MAL SERAPHOU !', lines: ['Tu as une sacrée mémoire !', 'Première mission réussie. Une surprise t\'attend !'], btn: 'CONTINUER L\'AVENTURE' },
-  { icon: '🤖', title: 'INCROYABLE SERAPHOU !', lines: ['Tu as réussi à battre le robot !', 'Il semblerait que tu sois plus intelligent que lui…', 'Ta deuxième surprise t\'attend !'], btn: 'RÉCUPÉRER MA SURPRISE' },
+  { duo: true, title: 'QUOI ?! TU AS RÉUSSI À ME BATTRE ?!', lines: ['Bon… cette fois, tu as gagné un peu plus doué qu\'au Dobble !', 'Une nouvelle surprise t\'attend !'], btn: 'RÉCUPÉRER MA SURPRISE', small: true },
   { icon: '🏠', title: 'MAIS OUI SERAPHOU !', lines: ['Tu as fini par trouver ce qui était caché !', 'Tu as bien mérité ta troisième surprise !'], btn: 'OUVRIR MON CADEAU' },
   { icon: '💚', title: 'BRAVO SERAPHOU !', lines: ['Tu as récupéré tous les accessoires !', 'Quelle performance !', 'Tu viens de réussir ton quatrième et dernier défi !'], btn: 'TERMINER MA MISSION' }
 ];
 const FAIL = [
   ['Prends ton temps, la mémoire reviendra !', 'Réessaie : les cartes sont prêtes.'],
-  ['Le robot a gagné cette manche !', 'Il se croit invincible… Réessaie, tu peux le battre !'],
+  ['Moon a gagné cette manche !', 'Elle se croit invincible… Réessaie, tu peux la battre !'],
   [''],
   ['Le temps est écoulé !', 'Il manquait quelques accessoires… Retente ta chance !']
 ];
@@ -49,8 +49,8 @@ function enterWorld(first) {
   let x = -8, z = 9, yaw = -1.57;
   if (G.step > 0) { const d = DOORS[G.step - 1], n = DOORS[Math.min(G.step, 3)]; x = d.ex; z = d.ez; yaw = d.sy !== undefined ? d.sy : Math.atan2(n.x - x, n.z - z); }
   W.place(x, z, yaw); W.pad.reset(); $('act').onclick = onAct;
-  if (first) { introT = [setTimeout(() => { W.say('me', 'Mission Noël : c\'est parti ! 🎅', 3000); }, 900), setTimeout(() => { W.say('girl', 'Suis la flèche dorée… et fais attention où tu marches ! 😏', 4000); }, 3200)]; }
-  else { setTimeout(() => W.say('girl', pick(['Allez, direction la suite ! 😄', 'Tu as encore de l\'énergie ? Moi, j\'ai les pieds gelés !', 'Je te suis… de très près. 😏']), 3200), 1200); }
+  if (first) { introT = [setTimeout(() => { W.say('me', 'Mission Noël : c\'est parti ! 🎅', 3000, { force: true }); }, 900), setTimeout(() => { W.say('girl', 'Suis la flèche dorée… et fais attention où tu marches ! 😏', 4000, { force: true }); }, 4200)]; }
+  else { setTimeout(() => W.say('girl', pick(['Allez, direction la suite ! 😄', 'Tu as encore de l\'énergie ? Moi, j\'ai les pieds gelés !']), 3200, { force: true }), 1200); }
 }
 function onAct() { if (busy || !W || W.paused) return; if (W.inDoor === W.target) runStep(W.target); }
 
@@ -58,7 +58,7 @@ async function runStep(i) {
   if (busy) return; busy = true; W.paused = true; $('act').style.display = 'none'; W.pad.reset(); $('joyHint').style.display = 'none'; Aud.sfx('click');
   await fadeOut(450); introT.forEach(clearTimeout); Say.clear(); let fails = 0, g, res;
   for (; ;) {
-    g = FACT[i]({ easy: fails >= 2 }); window.__cur = g; setMode(g.mode); setHud(true); setMg(true); setObj(g.obj); resetMiniHud(); setStats();
+    g = FACT[i]({ easy: fails >= 2, fails }); window.__cur = g; setMode(g.mode); setHud(true); setMg(true); setObj(g.obj); resetMiniHud(); setStats();
     if (fails === 2) setTimeout(() => toast('Petit coup de pouce activé ! 🍀', 2600), 1200);
     await fadeIn(500);
     if (i === 3) await countdown(); else await wait(i === 2 ? 400 : 700);

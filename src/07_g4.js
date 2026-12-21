@@ -88,23 +88,25 @@ function makeG4(opt) {
   function onCatch(g) {
     const u = g.userData, p = worldToScreen(g.position, cam);
     if (u.bad) { S.count = Math.max(0, S.count - 1); sera.setExpr('bad', .9); Aud.sfx('bad'); flashRed(); floatText('−1', p.x, p.y, true); S.shake = .4; }
-    else { S.count++; S.catches++; sera.setExpr(S.count % 3 ? 'big' : 'happy', .6); Aud.sfx('good'); floatText('+1', p.x, p.y); panier.userData.pop = .25; if (S.catches % 6 === 0) Say.say('me', pick(['Allez les Verts ! 💚', 'On est les meilleurs ! 🤩', 'Encore une ! 🧣']), sera.root, 1500, 3.4); if (S.count >= TARGET) win(); }
+    else { S.count++; S.catches++; sera.setExpr(S.count % 3 ? 'big' : 'happy', .6); Aud.sfx('good'); floatText('+1', p.x, p.y); panier.userData.pop = .25; if (S.count >= TARGET) win(); }
     scene.remove(g); S.items.splice(S.items.indexOf(g), 1);
   }
-  function win() { if (S.won) return; S.won = true; S.running = false; sera.pose = 'cheer'; sera.setExpr('big', 9); girl.pose = 'cheer'; girl.setExpr('happy', 9); Aud.sfx('win'); for (const g of S.items) scene.remove(g); S.items = []; if (S.held) { scene.remove(S.held.m); S.held = null; } Say.say('girl', 'Mmh… allez, bravo les Verts ! 💚', girl.root, 2500, 2.9); resolve('win'); }
+  function win() { if (S.won) return; S.won = true; S.running = false; sera.pose = 'cheer'; sera.setExpr('big', 9); girl.pose = 'cheer'; girl.setExpr('happy', 9); Aud.sfx('win'); for (const g of S.items) scene.remove(g); S.items = []; if (S.held) { scene.remove(S.held.m); S.held = null; } Say.say('girl', 'Mmh… allez, bravo les Verts ! 💚', girl.root, 2500, 2.9, { replace: true }); resolve('win'); }
   function lose() { if (S.over) return; S.over = true; S.running = false; sera.setExpr('open', 9); Aud.sfx('lose'); resolve('lose'); }
   /* la copine : chipe un accessoire, lance dans le mauvais sens, lance des pièges, se moque */
+  /* Moon ne commente qu'une action sur trois environ ; le reste, ce sont ses gestes */
+  function gsay(lines, p) { if (Math.random() < p) Say.say('girl', pick(lines), girl.root, 2400, 2.9); }
   function girlAct() {
     const gx = girl.root.position.x, r = Math.random(); girl.throwT = .5; Aud.sfx('whoosh');
     if (r < .3 && S.count >= 2 && !S.held) { /* vol d'un accessoire du panier */
       S.count--; S.steals++; const kind = pick(ASSE_GOOD), m = asseMesh(kind); m.scale.setScalar(.95); m.position.set(S.bx, PAN_Y, .4); scene.add(m); S.held = { m, t: 0, kind, from: new THREE.Vector3(S.bx, PAN_Y, .4), phase: 0 };
-      Say.say('girl', pick(['Je te pique un accessoire ! 😜', 'Hop, c\'est à moi ça ! 🧣', 'Merci pour le cadeau ! 😈']), girl.root, 1800, 2.9); const p = worldToScreen(new THREE.Vector3(S.bx, PAN_Y + .5, .4), cam); floatText('−1', p.x, p.y, true); Aud.sfx('bad'); sera.setExpr('open', 1);
+      gsay(['Je te pique un accessoire ! 😜', 'Hop, c\'est à moi ça ! 🧣', 'Merci pour le cadeau ! 😈'], .6); const p = worldToScreen(new THREE.Vector3(S.bx, PAN_Y + .5, .4), cam); floatText('−1', p.x, p.y, true); Aud.sfx('bad'); sera.setExpr('open', 1);
     } else if (r < .55) { /* boule de neige qui éclabousse l'écran */
-      Say.say('girl', 'Attention… boule de neige ! ❄️', girl.root, 1200, 2.9); setTimeout(() => { if (S.running) splat(4); }, 900);
+      girl.setExpr('smug', 1.4); setTimeout(() => { if (S.running) splat(4); }, 900);
     } else if (r < .8) { /* pièges lancés vers le panier */
-      Say.say('girl', pick(['Un petit cadeau pour toi ! 😈', 'Tiens, attrape ça ! 🪨', 'Miam, des glaçons ! 🧊']), girl.root, 1700, 2.9); for (let i = 0; i < 3; i++) setTimeout(() => { if (S.running) spawn(pick(ASSE_BAD), gx, 3.4 + i * .5, (S.bx - gx) * rnd(.15, .35) + rnd(-.8, .8), rnd(1.2, 2.5)); }, 250 + i * 330);
+      girl.setExpr('smug', 1.4); gsay(['Un petit cadeau pour toi ! 😈', 'Miam, des glaçons ! 🧊'], .3); for (let i = 0; i < 3; i++) setTimeout(() => { if (S.running) spawn(pick(ASSE_BAD), gx, 3.4 + i * .5, (S.bx - gx) * rnd(.15, .35) + rnd(-.8, .8), rnd(1.2, 2.5)); }, 250 + i * 330);
     } else { /* elle lance un accessoire dans le mauvais sens, exprès */
-      Say.say('girl', pick(['Oups, je lance mal exprès ! 🙈', 'Ça, c\'est pour les voisins ! 😂']), girl.root, 1700, 2.9); setTimeout(() => { if (S.running) spawn(pick(ASSE_GOOD), gx, 4.2, (gx > 0 ? 1 : -1) * rnd(3.5, 5), 2.5); }, 400);
+      girl.setExpr('wink', 1.2); gsay(['Oups, je lance mal exprès ! 🙈', 'Ça, c\'est pour les voisins ! 😂'], .4); setTimeout(() => { if (S.running) spawn(pick(ASSE_GOOD), gx, 4.2, (gx > 0 ? 1 : -1) * rnd(3.5, 5), 2.5); }, 400);
     }
     girl.side = -girl.side;
   }
@@ -129,7 +131,7 @@ function makeG4(opt) {
         if (S.held) {
           const hd = S.held, gp = girl.root.position; hd.t += dt;
           if (hd.phase === 0) { const k = clamp(hd.t / .6, 0, 1); hd.m.position.set(lerp(hd.from.x, gp.x, k), lerp(hd.from.y, 3.6, k) + Math.sin(k * PI) * 1.8, .5); hd.m.rotation.z += dt * 9; if (k >= 1) { hd.phase = 1; hd.t = 0; girl.pose = 'cheer'; girl.setExpr('big', 2.2); } }
-          else if (hd.phase === 1) { hd.m.position.set(gp.x, 4.7 + Math.sin(S.t * 8) * .12, .5); hd.m.rotation.z = Math.sin(S.t * 6) * .3; if (hd.t > 2.4) { scene.remove(hd.m); S.held = null; girl.pose = 'swing'; Say.say('girl', pick(['Bon, je te la rends… peut-être ! 😇', 'Attrape ! Enfin… essaie ! 🤭']), girl.root, 1700, 2.9); if (S.running) spawn(hd.kind, gp.x, 4.2, (S.bx - gp.x) * rnd(.18, .3), 1.8); } }
+          else if (hd.phase === 1) { hd.m.position.set(gp.x, 4.7 + Math.sin(S.t * 8) * .12, .5); hd.m.rotation.z = Math.sin(S.t * 6) * .3; if (hd.t > 2.4) { scene.remove(hd.m); S.held = null; girl.pose = 'swing'; gsay(['Bon, je te la rends… peut-être ! 😇', 'Attrape ! Enfin… essaie ! 🤭'], .4); if (S.running) spawn(hd.kind, gp.x, 4.2, (S.bx - gp.x) * rnd(.18, .3), 1.8); } }
         }
         const gx = girl.side * Math.min(hwAt - .9, 8.5); girl.root.position.x = damp(girl.root.position.x, gx, 4, dt); girl.root.position.z = 1.2; girl.root.rotation.y = girl.side > 0 ? -.45 : .45; girl.update(dt, 0);
         for (let i = S.items.length - 1; i >= 0; i--) {
@@ -143,7 +145,7 @@ function makeG4(opt) {
           if (u.y < .45) {
             if (u.bad || !S.running) { scene.remove(g); S.items.splice(i, 1); continue; }
             u.state = 1; u.y = .45; u.ground = 0; S.miss++; Aud.sfx('splat'); const p = worldToScreen(g.position, cam); floatText(pick(['Raté !', 'Oups !', 'Aïe !', 'Pff…']), p.x, p.y - 20, true); sera.setExpr('open', .8); sera.root.rotation.z = .16;
-            if (S.miss % 3 === 0) Say.say('girl', pick(['Hihi, tu as les mains en beurre ! 🧈', 'Allez les Verts… mais pas toi ! 😝', 'Même un lutin ferait mieux ! 🧝']), girl.root, 1900, 2.9);
+            if (S.miss % 5 === 0) Say.say('girl', pick(['Hihi, tu as les mains en beurre ! 🧈', 'Allez les Verts… mais pas toi ! 😝']), girl.root, 2400, 2.9);
           }
         }
         for (let i = S.fx.length - 1; i >= 0; i--) { const f = S.fx[i]; f.t += dt; f.sp.scale.setScalar(.6 + f.t * 3); f.sp.material.opacity = Math.max(0, .8 - f.t * 2); if (f.t > .4) { scene.remove(f.sp); S.fx.splice(i, 1); } }
@@ -152,7 +154,7 @@ function makeG4(opt) {
         sera.root.position.y = 0;
       }
     },
-    begin() { S.running = true; Say.say('girl', 'Prêt à attraper tes accessoires ? 😏', girl.root, 2200, 2.9); setTimeout(() => { if (S.running) Say.say('me', 'Allez les Verts ! 💚', sera.root, 1800, 3.4); }, 2400); },
+    begin() { S.running = true; Say.say('girl', 'Prêt à attraper tes accessoires ? 😏', girl.root, 2800, 2.9, { force: true }); },
     done, dispose() { Say.clear(); resetMiniHud(); }
   };
   function setTx(px) { S.tx = clamp((px / G.W * 2 - 1) * hwAt, -fieldHalf, fieldHalf); }

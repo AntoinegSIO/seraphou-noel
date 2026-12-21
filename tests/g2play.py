@@ -10,7 +10,6 @@ with sync_playwright() as p:
     pg.evaluate("(()=>{ const W=__sera.W; __sera.G.step=1; W.setTarget(1); const d=DOORS[1]; W.place(d.x, d.z+2.2, 0); for(let k=0;k<6;k++)W.update(.05); })()")
     pg.wait_for_function("document.getElementById('act').style.display==='block'",timeout=10000); pg.evaluate("document.getElementById('act').click()")
     pg.wait_for_function("!!window.__cur && __cur.S && __cur.S.running===true",timeout=60000); pg.evaluate("G.maxDt=.2"); pg.wait_for_timeout(2500)
-    pg.evaluate(f"__cur.setLevel({lvl})")
     pg.screenshot(path=f'shots/g2_a_{W}.png')
     def pos(c): return pg.evaluate("(c)=>{ const v=new THREE.Vector3(c-3, 5.1+0.5, .2); v.project(__cur.cam); return [(v.x*.5+.5)*G.W, (-v.y*.5+.5)*G.H] }", c)
     n=0

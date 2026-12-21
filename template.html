@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Seraphou en mission Noël</title>
-<meta name="claude:search" content="Jeu vidéo de Noël en 3D pour smartphone : on explore un Amsterdam enneigé aux canaux illuminés avec un petit personnage cartoon et sa copine farceuse. Quatre mini-jeux : le mémoire de Noël (paires de cartes), un Puissance 4 contre un robot, la maison mystérieuse (retrouver un cadeau caché) et le défi des gourmands (attraper des accessoires vert et blanc). Aussi appelé jeu de Noël, aventure 3D, mini-jeux.">
+<meta name="claude:search" content="Jeu vidéo de Noël en 3D pour smartphone : on explore un Amsterdam enneigé aux canaux illuminés avec Seraphou et la farceuse Moon. Quatre mini-jeux : le mémoire de Noël (paires de cartes), un Puissance 4 contre Moon, la maison mystérieuse (retrouver un cadeau caché) et le défi des gourmands (attraper des accessoires vert et blanc). Aussi appelé jeu de Noël, aventure 3D, mini-jeux.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0d1334">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -38,16 +38,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--navy);font-famil
 #hud.mg #obj{top:calc(108px + var(--sat))}
 #bubs{position:fixed;inset:0;z-index:4;pointer-events:none}
 .bub{position:fixed;left:0;top:0;transform:translate(-50%,-100%);max-width:215px;padding:6px 11px 8px;border-radius:16px;background:#fff;color:#2b1a12;font-weight:600;font-size:15px;line-height:1.15;box-shadow:0 4px 12px #0006;text-align:center;will-change:transform;animation:pop .22s ease-out}
+.bub{animation:bubIn .45s ease-out both;transition:opacity .35s}.bub.out{opacity:0}@keyframes bubIn{from{opacity:0}to{opacity:1}}#bubs.tap .bub{pointer-events:auto;cursor:pointer}
 .bub b{display:block;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:#d6336c;margin-bottom:1px}
 .bub.me b{color:#1c7ed6}
-.bub.bot{background:#d8fff6;color:#06343a;font-family:ui-monospace,Menlo,monospace;border:2px solid #19b8a6}
-.bub.bot b{color:#0a8f80}
-.bub.bot::after{border-top-color:#d8fff6}
-#diffSel{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9;display:flex;gap:6px;align-items:center;padding:5px 8px;border-radius:999px;background:#0a2630dd;border:2px solid #19b8a6;box-shadow:0 3px 10px #0007;pointer-events:auto}
-#diffSel.top{top:calc(176px + env(safe-area-inset-top,0px));bottom:auto}
-#diffSel span{font-size:13px;font-weight:700;color:#aef6ec;margin-right:2px}
-#diffSel button{font:inherit;font-weight:800;font-size:14px;padding:6px 11px;border-radius:999px;border:2px solid #19b8a6;background:#0d3a44;color:#d8fff6;cursor:pointer;touch-action:manipulation}
-#diffSel button.on{background:linear-gradient(#ffe27a,#f0a21c);color:#3a2418;border-color:#fff3b0}
 .bub::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
 @keyframes pop{from{opacity:0;scale:.6}to{opacity:1;scale:1}}
 .btn{font-family:inherit;font-weight:700;font-size:21px;letter-spacing:.02em;text-transform:uppercase;color:#fff3d6;padding:14px 30px;border-radius:999px;border:4px solid var(--gold);background:linear-gradient(#e83a42,#a4161e 60%,#8f1219);box-shadow:0 5px 0 #5c0b10,0 10px 22px #0008,inset 0 2px 0 #ff8c92;text-shadow:0 2px 0 #5c0b10;cursor:pointer;touch-action:manipulation}
@@ -74,6 +67,9 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--navy);font-famil
 .scr.on{opacity:1;pointer-events:auto}
 .card{position:relative;max-width:430px;width:100%;text-align:center;padding:26px 20px 22px;border-radius:28px;background:linear-gradient(#fff8e2,#f7e1ad);border:5px solid var(--gold);color:var(--brown);box-shadow:0 14px 40px #000a,inset 0 0 0 3px #fff6;overflow:hidden}
 .card .ic{font-size:54px;line-height:1;margin-bottom:4px;animation:bounce 1.2s infinite}
+.card .ic:has(.duo){animation:none}.duo{display:flex;justify-content:center;gap:26px;align-items:flex-end}.duo>span{position:relative;display:flex;flex-direction:column;align-items:center;font-size:54px;line-height:1}.duo small{font-size:11px;font-weight:800;letter-spacing:.08em;color:#d6336c;margin-top:2px}.duo .se small{color:#1c7ed6}.duo .mo i:first-child{display:block;animation:duoShake .5s infinite}.duo .dr{position:absolute;right:-12px;top:-4px;font-size:22px;animation:duoDrip 1.4s infinite}.duo .se i{display:block;animation:duoJump .8s infinite}
+@keyframes duoShake{0%,100%{transform:rotate(-8deg) translateX(-2px)}50%{transform:rotate(8deg) translateX(2px)}}@keyframes duoJump{0%,100%{transform:translateY(0) scale(1,.94)}40%{transform:translateY(-16px) rotate(-8deg)}70%{transform:translateY(-6px) rotate(8deg)}}@keyframes duoDrip{0%{transform:translateY(-4px);opacity:0}30%{opacity:1}100%{transform:translateY(22px);opacity:0}}
+#scrCard.sm .card h1{font-size:clamp(20px,5.6vw,29px)}
 @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 .card h1{margin:.1em 0 .25em;text-wrap:balance;font-size:clamp(24px,7vw,36px);line-height:1;color:var(--red);text-shadow:0 2px 0 #fff;text-transform:uppercase;letter-spacing:.01em}
 .card p{margin:.35em 0;font-size:clamp(16px,4.6vw,20px);line-height:1.22;font-weight:500}

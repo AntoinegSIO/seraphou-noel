@@ -12,7 +12,7 @@ with sync_playwright() as p:
         pg.wait_for_function("document.getElementById('act').style.display==='block'",timeout=15000); pg.evaluate("document.getElementById('act').click()")
         pg.wait_for_function("!!window.__cur && __cur.S && __cur.S.running===true",timeout=60000); pg.evaluate("G.maxDt=.2"); pg.wait_for_timeout(600)
         if gi==1:
-            pg.evaluate("__cur.setLevel(2)")
+            pg.evaluate("__cur.S.L={win:1,block:1,rand:0,trap:1}")
             for n in range(20):
                 if pg.evaluate("__cur.S.over"): break
                 pg.wait_for_function("__cur.S.turn==='player' || __cur.S.over",timeout=60000)
@@ -27,7 +27,7 @@ with sync_playwright() as p:
         pg.screenshot(path=f'shots/fail{gi}.png')
         pg.evaluate("document.getElementById('cBtn').click()")
         pg.wait_for_function("!!window.__cur && __cur.S && __cur.S.running===true && !__cur.S.over",timeout=60000); pg.evaluate("G.maxDt=.2")
-        print(gi,'retry running; lvl', pg.evaluate("__cur.S.lvl"))
+        print(gi,'retry running; lvl', pg.evaluate("__cur.S.fails"))
         # sortie de test : revenir au monde
         pg.evaluate("__cur.win()")
         pg.wait_for_function("document.getElementById('scrCard').classList.contains('on')",timeout=40000); print(gi,'victory:', pg.evaluate("document.getElementById('cTitle').textContent"))

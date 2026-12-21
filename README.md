@@ -3,7 +3,7 @@
 Jeu 3D mobile (Three.js r128) : un monde ouvert dans Amsterdam enneigé, quatre mini-jeux et quatre cadeaux à gagner :
 
   1. **Le mémoire de Noël** : jeu de paires de cartes, chrono et compteur d'essais ;
-  2. **Puissance 4 : le duel des robots** : vrai Puissance 4 contre une IA, 3 niveaux (Normal par défaut) ;
+  2. **Puissance 4 contre Moon** : vrai Puissance 4 contre Moon (IA facile à intermédiaire, un seul niveau, elle se laisse battre dès la 2e ou 3e manche) ;
   3. **La maison mystérieuse** : retrouver un minuscule bout de papier cadeau, sans aucun indice visuel ;
   4. **Le défi des gourmands** : attraper les accessoires de supporters vert et blanc, éviter les pièges.
 

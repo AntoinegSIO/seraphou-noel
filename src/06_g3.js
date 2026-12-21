@@ -218,37 +218,39 @@ function makeG3(opt) {
     if (hits.length) { for (const h of hits) { const g = h.object.parent; if (!best || g.userData.it.vol < best.userData.it.vol) best = g; } return best; }
     let bd = 34; for (const g of items) { g.userData.it.hb.getWorldPosition(v3); v3.project(cam); const d = Math.hypot((v3.x * .5 + .5) * G.W - px, (-v3.y * .5 + .5) * G.H - py); if (d < bd) { bd = d; best = g; } } return best;
   }
-  const TEASE = ['Alors, on cherche ? 😏', 'Je te regarde chercher, c\'est trop mignon.', 'Tu as regardé sous le canapé ? 😇', 'Un indice ? Non, trop facile !', 'Moi ? Je ne sais pas du tout où il est ! 😇', 'Je ne dirai rien… même sous la torture de chatouilles ! 🤐', 'Regarde bien, les détails comptent ! 🧐'];
+  const TEASE = ['Alors, on cherche ? 😏', 'Moi ? Je ne sais pas du tout où il est ! 😇', 'Un indice ? Non, trop facile ! 🤭', 'Je ne dirai rien… même sous la torture de chatouilles ! 🤐'];
   const EMPTY = ['Rien ici… juste de l\'air ! 🌬️', 'Hmm, ça ne ressemble pas à un cadeau, ça. 🤔', 'Même la poussière a l\'air innocente… 🧹', 'Tu tapes dans le vide, Seraphou ! 😄'];
-  function say(w, t, ms) { Say.say(w, t, w === 'me' ? sera.root : girl.root, ms || 2800, 2.5); }
+  function say(w, t, ms, o) { return Say.say(w, t, w === 'me' ? sera.root : girl.root, ms || 2800, 2.5, o); }
+  function fx(txt) { const v = new THREE.Vector3(); girl.root.getWorldPosition(v); v.y += 2.2; const q = worldToScreen(v, cam); if (q.z < 1) floatText(txt, q.x, q.y); }
   const HINTS = ['Observe bien les petits détails du décor… 🧐', 'Un bout de papier cadeau, ça se remarque quand on regarde de près ! 👀', 'Moi ? Je ne sais rien du tout, hein ! 😇', 'Prends ton temps et fouille chaque pièce, de haut en bas ! 🏠'];
-  function hint() { const t = HINTS[S.hintLv % HINTS.length]; S.hintLv++; say('girl', t, 3600); girl.setExpr('smug', 2); S.idle = 0; }
+  function hint() { const t = HINTS[S.hintLv % HINTS.length]; S.hintLv++; say('girl', t, 3600, { force: true }); girl.setExpr('smug', 2); S.idle = 0; }
   function interact(g) {
     const it = g.userData.it; it.wig = .6; S.seen.add(it.name); S.idle = 0; sera.face(Math.atan2((it.x + R[it.room].position.x - sM.pos.x) * .5, 1), 1, 1);
     if (it.gift) { found(g); return; }
     Aud.sfx('pop'); S.wrong++; if (it.hing.length) { it.hing.forEach(h => h.tgt = h.to); it.openT = 2.8; }
     if (it.name === 'ward' && !S.pranked) { prank(g); return; }
-    say('me', pick(it.msgs), 2900); sera.setExpr(Math.random() < .5 ? 'wink' : 'smug', 1.2);
-    if (S.wrong % 6 === 0) hint();
+    sera.setExpr(Math.random() < .5 ? 'wink' : 'smug', 1.2); if (S.wrong % 3 === 1) say('me', pick(it.msgs), 2900);
+    if (S.wrong % 8 === 0) hint();
   }
   function prank(g) {
     S.pranked = true; const it = g.userData.it, wx = R[3].position.x + 1.6; S.prank = 1.2; gM.mv = null; gM.arrive = null; gM.pos.set(wx, R[3].position.y, R[3].position.z - .9); girl.root.position.copy(gM.pos); girl.face(0, 1, 1);
-    setTimeout(() => { if (S.won) return; say('girl', 'BOUH ! 👻', 1800); girl.pose = 'cheer'; girl.setExpr('big', 1.6); sera.setExpr('open', 1.6); say('me', 'AAAH ! 😱 Tu m\'as fait peur !', 2400); go(sM, 3, wx - 3.0, true); setTimeout(() => { girl.pose = 'swing'; go(gM, 3, 2.4, true); S.prank = 0; }, 900); }, 600);
+    setTimeout(() => { if (S.won) return; say('girl', 'BOUH ! 👻', 1800, { replace: true }); girl.pose = 'cheer'; girl.setExpr('big', 1.6); sera.setExpr('open', 1.6); setTimeout(() => { if (!S.won) say('me', 'AAAH ! 😱', 1800, { force: true }); }, 400); go(sM, 3, wx - 3.0, true); setTimeout(() => { girl.pose = 'swing'; go(gM, 3, 2.4, true); S.prank = 0; }, 900); }, 600);
   }
-  function snowball() { S.ball = { t: 0, from: gM.pos.clone().add(new THREE.Vector3(0, 1.9, 0)) }; say('girl', 'Prends ça ! ❄️', 1400); girl.setExpr('smug', 1.4); }
+  function snowball() { S.ball = { t: 0, from: gM.pos.clone().add(new THREE.Vector3(0, 1.9, 0)) }; girl.setExpr('smug', 1.4); girl.throwT = .5; }
   function found(g) {
     if (S.won) return; S.won = true; S.running = false; Aud.sfx('win'); sera.pose = 'cheer'; sera.setExpr('big', 9); girl.pose = 'cheer'; girl.setExpr('big', 9); S.foundAt = G.time; g.visible = false; fullGift.visible = true; S.giftObj = fullGift;
-    say('me', 'LE VOILÀ ! 🎁', 2400); go(gM, 3, 1.4); gM.arrive = () => say('girl', 'Tu as l\'œil ! Bravo ! 👏', 2400); setTimeout(() => resolve('win'), 500);
+    say('me', 'LE VOILÀ ! 🎁', 2600, { replace: true }); go(gM, 3, 1.4); setTimeout(() => resolve('win'), 500);
   }
   function tapAt(p) {
-    if (!S.running) return; const g = pickAt(p.x, p.y); if (!g) { S.empty++; if (S.empty % 3 === 0) say('me', pick(EMPTY), 2200); return; } const it = g.userData.it; S.idle = 0;
+    if (!S.running) return; const g = pickAt(p.x, p.y); if (!g) { S.empty++; if (S.empty % 5 === 0) say('me', pick(EMPTY), 2400); return; } const it = g.userData.it; S.idle = 0;
     let tx = it.x + (sM.x <= it.x ? -1.5 : 1.5); if (tx < -4 || tx > 4) tx = it.x + (tx < -4 ? 1.5 : -1.5); tx = clamp(tx, -4, 4);
     go(sM, it.room, tx); sM.arrive = () => interact(g);
   }
   function girlTick(dt) {
-    if (!S.running || S.won || S.prank || gM.mv || S.ball) return; S.gt -= dt; if (S.gt > 0) return; S.gt = rnd(7, 11); const k = Math.random();
-    if (k < .4) { let r = Math.floor(Math.random() * 4); if (r === sM.room) r = (r + 1) % 4; go(gM, r, rnd(-3, 3)); gM.arrive = () => say('girl', pick(TEASE), 2600); }
-    else if (k < .75 && S.t > 14) snowball(); else say('girl', pick(TEASE), 2600);
+    if (!S.running || S.won || S.prank || gM.mv || S.ball) return; S.gt -= dt; if (S.gt > 0) return; S.gt = rnd(14, 20); const k = Math.random();
+    if (k < .35) { let r = Math.floor(Math.random() * 4); if (r === sM.room) r = (r + 1) % 4; go(gM, r, rnd(-3, 3)); gM.arrive = () => { girl.pose = 'wave'; girl.setExpr('smug', 1.6); setTimeout(() => { if (!S.won) girl.pose = 'swing'; }, 1500); if (Math.random() < .5) say('girl', pick(TEASE), 2800); else fx('😏'); }; }
+    else if (k < .6 && S.t > 20) snowball();
+    else { girl.setExpr(Math.random() < .5 ? 'wink' : 'smug', 1.6); fx(pick(['😏', '😇', '🤭'])); }
   }
   const camLook = new THREE.Vector3();
   const api = {
@@ -258,7 +260,7 @@ function makeG3(opt) {
       update(dt) {
         S.t += dt; stepMover(sM, dt); stepMover(gM, dt); P.copy(sM.pos); girlTick(dt);
         if (S.running) { S.idle += dt; if (S.idle > 32) hint(); }
-        if (S.ball) { const b = S.ball; b.t += dt / .85; const k = clamp(b.t, 0, 1); v3.copy(sM.pos).y += 1.5; ball.visible = true; ball.position.lerpVectors(b.from, v3, k); ball.position.y += Math.sin(PI * k) * 1.4; if (k >= 1) { ball.visible = false; S.ball = null; Aud.sfx('splat'); sera.setExpr('angry', 1.3); say('me', 'Hé ! ❄️😤 Tu vas me le payer !', 2400); girl.pose = 'cheer'; setTimeout(() => { girl.pose = 'swing'; say('girl', 'Touché ! 😜', 1800); }, 100); setTimeout(() => { if (!S.won) girl.pose = 'swing'; }, 1100); } }
+        if (S.ball) { const b = S.ball; b.t += dt / .85; const k = clamp(b.t, 0, 1); v3.copy(sM.pos).y += 1.5; ball.visible = true; ball.position.lerpVectors(b.from, v3, k); ball.position.y += Math.sin(PI * k) * 1.4; if (k >= 1) { ball.visible = false; S.ball = null; Aud.sfx('splat'); sera.setExpr('angry', 1.3); say('me', 'Hé ! ❄️😤 Tu vas me le payer !', 2600, { replace: true }); girl.pose = 'cheer'; girl.setExpr('big', 1.4); setTimeout(() => { if (!S.won) girl.pose = 'swing'; }, 1100); } }
         for (const g of items) {
           const it = g.userData.it; if (it.wig > 0) { it.wig -= dt; g.rotation.z = Math.sin(it.wig * 40) * .1 * it.wig; g.scale.setScalar(1 + Math.sin(it.wig * 20) * .05 * it.wig); } else { g.rotation.z = 0; g.scale.setScalar(1); }
           if (it.openT > 0) { it.openT -= dt; if (it.openT <= 0) it.hing.forEach(h => h.tgt = 0); }
@@ -274,7 +276,7 @@ function makeG3(opt) {
         if (S.running) miniHud({ a: '🔎 ' + S.seen.size });
       }
     },
-    begin() { S.running = true; say('girl', 'Un cadeau s\'est caché quelque part dans la maison… ouvre l\'œil ! 👀', 3800); },
+    begin() { S.running = true; say('girl', 'Un cadeau s\'est caché quelque part dans la maison… ouvre l\'œil ! 👀', 3800, { force: true }); },
     done, dispose() { Say.clear(); resetMiniHud(); }
   };
   resize(); api.win = () => { if (!S.won) found(gift); }; api.S = S; api.P = P; api.sera = sera; api.girl = girl; api.cam = cam; api.items = items; api.tap = tapAt; api.pickAt = pickAt; api.interact = interact; api.R = R; api.sM = sM; api.gM = gM;

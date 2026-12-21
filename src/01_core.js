@@ -15,7 +15,7 @@ const angDiff = (a, b) => { let d = (b - a) % TAU; if (d > PI) d -= TAU; if (d <
 function rng(seed) { let a = seed >>> 0; return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const hex = n => '#' + ('000000' + n.toString(16)).slice(-6);
 
-const GIRL = 'Ta copine';
+const GIRL = 'MOON', HERO = 'SERAPHOU';
 const G = { W: innerWidth, H: innerHeight, time: 0, step: 0, stars: 0, active: null, handler: null, maxDt: .05, sfxOn: true, musOn: true, started: false };
 const SAVE_KEY = 'seraphou_noel_v1';
 function saveGame() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ step: G.step, stars: G.stars })); } catch (e) { } }
@@ -262,21 +262,40 @@ function makePad() {
 
 /* ---------- bulles de dialogue ---------- */
 const Say = {
-  list: [], _v: new THREE.Vector3(),
-  say(who, text, anchor, ms, off) {
-    this.list = this.list.filter(b => { if (b.who === who) { b.el.remove(); return false; } return true; });
-    const el = document.createElement('div'); el.className = 'bub ' + (who === 'girl' ? 'girl' : who === 'bot' ? 'bot' : 'me'); el.innerHTML = '<b>' + (who === 'girl' ? GIRL : who === 'bot' ? 'ROBO-NOËL' : 'Seraphou') + '</b>' + text; $('bubs').appendChild(el);
-    const b = { who, el, anchor, until: G.time + (ms || 2800) / 1000, off: off === undefined ? 3.0 : off }; this.list.push(b); return b;
+  /* Une seule bulle à la fois (jamais deux en même temps). Règles :
+     - un 6e argument {replace} : réaction directe à un geste du joueur, elle remplace la bulle en cours ;
+     - {force} : réplique importante, mise en attente (une seule) si une bulle est affichée ;
+     - sinon (ambiance) : ignorée si une bulle est affichée ou a fini il y a moins de 5 s, et MOON ne parle pas plus d'une fois toutes les 13 s. */
+  list: [], pend: null, lastEnd: -99, lastGirl: -99, tap: false, _v: new THREE.Vector3(),
+  setTap(on) { this.tap = !!on; $('bubs').classList.toggle('tap', !!on); },
+  dismiss() { const b = this.list[0]; if (b) b.until = 0; },
+  _show(who, text, anchor, ms, off) {
+    const el = document.createElement('div'); el.className = 'bub ' + (who === 'girl' ? 'girl' : 'me'); el.innerHTML = '<b>' + (who === 'girl' ? GIRL : HERO) + '</b>' + text; $('bubs').appendChild(el);
+    el.addEventListener('pointerdown', ev => { if (Say.tap) { ev.stopPropagation(); Say.dismiss(); } });
+    const dur = Math.max(ms || 0, clamp(2000 + text.length * 55, 2600, 6500));
+    const b = { who, el, anchor, until: G.time + dur / 1000, off: off === undefined ? 3.0 : off }; this.list.push(b); if (who === 'girl') this.lastGirl = G.time; return b;
   },
-  clear() { this.list.forEach(b => b.el.remove()); this.list = []; },
+  say(who, text, anchor, ms, off, o) {
+    o = o || {}; const now = G.time;
+    if (this.list.length) {
+      if (o.replace) { this.list.forEach(b => b.el.remove()); this.list = []; }
+      else { if (o.force) this.pend = { who, text, anchor, ms, off, exp: now + 6 }; return null; }
+    } else if (!o.replace && !o.force) {
+      if (now - this.lastEnd < 5) return null; if (who === 'girl' && now - this.lastGirl < 13) return null;
+    }
+    this.pend = null; return this._show(who, text, anchor, ms, off);
+  },
+  clear() { this.list.forEach(b => b.el.remove()); this.list = []; this.pend = null; },
   update(cam) {
     for (let i = this.list.length - 1; i >= 0; i--) {
-      const b = this.list[i]; if (G.time > b.until) { b.el.remove(); this.list.splice(i, 1); continue; }
+      const b = this.list[i]; if (G.time > b.until) { b.el.remove(); this.list.splice(i, 1); this.lastEnd = G.time; continue; }
+      b.el.classList.toggle('out', G.time > b.until - .35);
       b.anchor.getWorldPosition(this._v); this._v.y += b.off; this._v.project(cam);
       if (this._v.z > 1) { b.el.style.display = 'none'; continue; } b.el.style.display = '';
       const x = clamp((this._v.x * .5 + .5) * G.W, 112, G.W - 112), y = clamp((-this._v.y * .5 + .5) * G.H, 70, G.H - 10);
       b.el.style.transform = 'translate(' + (x - 0) + 'px,' + y + 'px) translate(-50%,-100%)';
     }
+    const p = this.pend; if (p && !this.list.length) { if (G.time > p.exp) this.pend = null; else if (G.time - this.lastEnd >= .8) { this.pend = null; this._show(p.who, p.text, p.anchor, p.ms, p.off); } }
   }
 };
 
@@ -300,7 +319,7 @@ async function fadeIn(ms) { $('fade').style.transitionDuration = (ms || 450) + '
 function confetti(el, on) { el.innerHTML = ''; if (!on) return; const em = ['🎄', '⭐', '❄️', '🎁', '✨', '🔔', '🍬']; for (let i = 0; i < 26; i++) { const s = document.createElement('span'); s.textContent = pick(em); s.style.left = rnd(0, 100) + '%'; s.style.animationDuration = rnd(3.5, 7) + 's'; s.style.animationDelay = -rnd(0, 6) + 's'; s.style.fontSize = rnd(16, 28) + 'px'; el.appendChild(s); } }
 function card(o) {
   return new Promise(res => {
-    const s = $('scrCard'); $('cIcon').textContent = o.icon || '🎄'; $('cTitle').textContent = o.title; $('cText').innerHTML = (o.lines || []).map((l, i) => '<p' + (i === 0 && o.boldFirst ? ' class="big"' : '') + '>' + l + '</p>').join(''); const b = $('cBtn'); b.textContent = o.btn || 'OK';
+    const s = $('scrCard'); const ic = $('cIcon'); if (o.duo) ic.innerHTML = '<span class="duo"><span class="mo"><i>😤</i><i class="dr">💦</i><small>MOON</small></span><span class="se"><i>🥳</i><small>SERAPHOU</small></span></span>'; else ic.textContent = o.icon || '🎄'; s.classList.toggle('sm', !!o.small); $('cTitle').textContent = o.title; $('cText').innerHTML = (o.lines || []).map((l, i) => '<p' + (i === 0 && o.boldFirst ? ' class="big"' : '') + '>' + l + '</p>').join(''); const b = $('cBtn'); b.textContent = o.btn || 'OK';
     confetti($('conf'), o.confetti !== false); s.classList.add('on');
     b.onclick = () => { Aud.sfx('click'); s.classList.remove('on'); setTimeout(res, 380); };
   });

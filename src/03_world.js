@@ -418,7 +418,7 @@ function buildWorld() {
   /* --- personnages --- */
   W.p = makeSera(); sc.add(W.p.root); W.g = makeGirl(); sc.add(W.g.root);
   W.pos = new THREE.Vector3(0, 0, 9); W.vel = new THREE.Vector3(); W.yaw = PI; W.head = { x: 0, z: -1 }; W.camPos = new THREE.Vector3(0, 6, 18); W.camInit = false;
-  W.gs = { state: 'follow', t: 0, cd: 6, tgt: new THREE.Vector3(), stuck: 0, bub: 0, lastPos: new THREE.Vector3(2, 0, 11), ball: null, said: 0 };
+  W.gs = { state: 'follow', t: 0, cd: 14, tgt: new THREE.Vector3(), stuck: 0, bub: 0, lastPos: new THREE.Vector3(2, 0, 11), ball: null, said: 0 };
   W.g.root.position.set(2.5, 0, 11);
   W.ball = new THREE.Mesh(new THREE.SphereGeometry(.22, 10, 8), new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x6a7a9a })); W.ball.visible = false; sc.add(W.ball);
   W.puffs = [];
@@ -426,10 +426,12 @@ function buildWorld() {
 
   /* ===== mise à jour ===== */
   const _t = new THREE.Vector3();
-  W.place = function (x, z, yaw) { W.pos.set(x, 0, z); W.vel.set(0, 0, 0); W.yaw = yaw === undefined ? W.yaw : yaw; W.head.x = Math.sin(W.yaw); W.head.z = Math.cos(W.yaw); W.p.root.rotation.y = W.yaw; W.g.root.position.set(x + Math.cos(W.yaw) * 1.8 - Math.sin(W.yaw) * 2, 0, z - Math.sin(W.yaw) * 1.8 - Math.cos(W.yaw) * 2); if (!canStand(W.g.root.position.x, W.g.root.position.z, .5)) W.g.root.position.set(x + 1, 0, z + 1); W.gs.state = 'follow'; W.gs.cd = 7; W.camInit = false; W.mv = null; W.ball.visible = false; W.pad.reset(); };
+  W.place = function (x, z, yaw) { W.pos.set(x, 0, z); W.vel.set(0, 0, 0); W.yaw = yaw === undefined ? W.yaw : yaw; W.head.x = Math.sin(W.yaw); W.head.z = Math.cos(W.yaw); W.p.root.rotation.y = W.yaw; W.g.root.position.set(x + Math.cos(W.yaw) * 1.8 - Math.sin(W.yaw) * 2, 0, z - Math.sin(W.yaw) * 1.8 - Math.cos(W.yaw) * 2); if (!canStand(W.g.root.position.x, W.g.root.position.z, .5)) W.g.root.position.set(x + 1, 0, z + 1); W.gs.state = 'follow'; W.gs.cd = 14; W.camInit = false; W.mv = null; W.ball.visible = false; W.pad.reset(); };
   W.setTarget = function (i) { W.target = i; };
-  W.say = (who, txt, ms) => Say.say(who, txt, who === 'girl' ? W.g.root : W.p.root, ms || 2800, who === 'girl' ? 2.7 : 2.8);
-  const GIRL_FOLLOW = ['Alors, on se promène ? 😏', 'Tu marches comme un pingouin.', 'Attention à la glace !', 'Je te suis… de très près.', 'Tu es sûr que c\'est par là ?', 'Allez Seraphou, courage !', 'Regarde derrière toi… non, rien.', 'Amsterdam te va bien !', 'Tu as froid aux oreilles ?'];
+  W.say = (who, txt, ms, o) => Say.say(who, txt, who === 'girl' ? W.g.root : W.p.root, ms || 2800, who === 'girl' ? 2.7 : 2.8, o);
+  /* petite bulle d'emoji au-dessus de Moon : une mimique plutôt qu'une phrase */
+  W.fx = (txt) => { const v = W.g.root.position.clone(); v.y += 2.3; const q = worldToScreen(v, W.cam); if (q.z < 1) floatText(txt, q.x, q.y); };
+  const GIRL_FOLLOW = ['Alors, on se promène ? 😏', 'Tu marches comme un pingouin.', 'Tu es sûr que c\'est par là ?', 'Regarde derrière toi… non, rien.', 'Tu as froid aux oreilles ?'];
   W.girlTick = function (dt) {
     const g = W.g.root.position, gs = W.gs, p = W.pos, dx = p.x - g.x, dz = p.z - g.z, dist = Math.hypot(dx, dz), hx = W.head.x, hz = W.head.z;
     gs.t += dt; let speed = 0, want = null, face = null;
@@ -440,24 +442,24 @@ function buildWorld() {
       case 'follow': {
         want = follow(); gs.cd -= dt; gs.said -= dt;
         if (gs.cd <= 0 && !W.paused) {
-          gs.cd = rnd(9, 15); const dd = DOORS[W.target]; const tdist = dd && W.target < 4 ? Math.hypot(dd.x - p.x, dd.z - p.z) : 0; const opts = ['chat', 'snow', 'hide', 'ahead'];
+          gs.cd = rnd(18, 28); const dd = DOORS[W.target]; const tdist = dd && W.target < 4 ? Math.hypot(dd.x - p.x, dd.z - p.z) : 0; const opts = ['chat', 'snow', 'hide', 'ahead'];
           if (tdist > 22) opts.push('wrong', 'wrong'); const k = pick(opts);
-          if (k === 'chat') { W.say('girl', pick(GIRL_FOLLOW)); }
-          else if (k === 'snow' && dist < 14) { gs.state = 'aim'; gs.t = 0; W.say('girl', 'Attention… ça arrive ! ❄️', 1100); }
+          if (k === 'chat') { if (Math.random() < .5) W.say('girl', pick(GIRL_FOLLOW)); else { W.g.setExpr(pick(['wink', 'smug', 'big']), 1.6); W.fx(pick(['😏', '😜', '🎶'])); } }
+          else if (k === 'snow' && dist < 14) { gs.state = 'aim'; gs.t = 0; W.g.setExpr('smug', 1.6); W.fx('❄️'); }
           else if (k === 'hide') { const hs = W.hides.filter(h => { const d = Math.hypot(h[0] - p.x, h[1] - p.z); return d > 8 && d < 24; }); if (hs.length) { const h = pick(hs); gs.tgt.set(h[0], 0, h[1]); gs.state = 'hide'; gs.t = 0; W.say('girl', 'Chut… cherche-moi ! 🤫', 1800); } }
-          else if (k === 'ahead') { let ok = false; for (let d = 11; d >= 4; d -= 1.5) { _t.set(p.x + hx * d, 0, p.z + hz * d); if (canStand(_t.x, _t.z, .5)) { gs.tgt.copy(_t); ok = true; break; } } if (ok) { gs.state = 'ahead'; gs.t = 0; W.say('girl', pick(['Rattrape-moi si tu peux !', 'Tu es lent, aujourd\'hui !', 'Le dernier arrivé a perdu !']), 2200); } }
-          else if (k === 'wrong' && dd) { let ok = false; const ax = (dd.x - p.x), az = (dd.z - p.z), al = Math.hypot(ax, az) || 1; for (let d = 9; d >= 3; d -= 1.5) { _t.set(p.x - ax / al * d, 0, p.z - az / al * d); if (canStand(_t.x, _t.z, .5)) { gs.tgt.copy(_t); ok = true; break; } } if (ok) { gs.state = 'wrong'; gs.t = 0; W.say('girl', 'C\'est par là ! Je te jure ! 😇', 2400); } }
+          else if (k === 'ahead') { let ok = false; for (let d = 11; d >= 4; d -= 1.5) { _t.set(p.x + hx * d, 0, p.z + hz * d); if (canStand(_t.x, _t.z, .5)) { gs.tgt.copy(_t); ok = true; break; } } if (ok) { gs.state = 'ahead'; gs.t = 0; W.g.setExpr('big', 1.6); if (Math.random() < .4) W.say('girl', pick(['Rattrape-moi si tu peux !', 'Le dernier arrivé a perdu !']), 2400); } }
+          else if (k === 'wrong' && dd) { let ok = false; const ax = (dd.x - p.x), az = (dd.z - p.z), al = Math.hypot(ax, az) || 1; for (let d = 9; d >= 3; d -= 1.5) { _t.set(p.x - ax / al * d, 0, p.z - az / al * d); if (canStand(_t.x, _t.z, .5)) { gs.tgt.copy(_t); ok = true; break; } } if (ok) { gs.state = 'wrong'; gs.t = 0; W.g.setExpr('wink', 1.6); W.say('girl', 'C\'est par là ! Je te jure ! 😇', 2600, { force: true }); } }
         }
         break;
       }
       case 'ahead': want = gs.tgt; if (Math.hypot(gs.tgt.x - g.x, gs.tgt.z - g.z) < .6) { face = Math.atan2(dx, dz); W.g.pose = 'wave'; if (dist < 5 || gs.t > 9) { gs.state = 'follow'; W.g.pose = 'swing'; } } break;
-      case 'wrong': want = gs.tgt; if (Math.hypot(gs.tgt.x - g.x, gs.tgt.z - g.z) < .6) { face = Math.atan2(dx, dz); W.g.pose = 'point'; if (!gs.said2) { gs.said2 = 1; gs.t = 0; } if (gs.t > 2.6 || dist < 3.5) { if (dist > 3) W.say('girl', 'Mais non, je plaisante ! 😂', 2200); gs.state = 'follow'; gs.said2 = 0; W.g.pose = 'swing'; } } break;
-      case 'hide': want = gs.tgt; if (Math.hypot(gs.tgt.x - g.x, gs.tgt.z - g.z) < .6) { W.g.squat = lerp(W.g.squat, .85, .2); face = Math.atan2(dx, dz); if (dist < 4.2 || gs.t > 14) { W.g.squat = 0; W.g.pose = 'cheer'; W.say('girl', 'Coucou ! 😜', 1600); gs.state = 'pop'; gs.t = 0; } } break;
+      case 'wrong': want = gs.tgt; if (Math.hypot(gs.tgt.x - g.x, gs.tgt.z - g.z) < .6) { face = Math.atan2(dx, dz); W.g.pose = 'point'; if (!gs.said2) { gs.said2 = 1; gs.t = 0; } if (gs.t > 2.6 || dist < 3.5) { if (dist > 3) { W.g.setExpr('big', 1.6); W.fx('😂'); } gs.state = 'follow'; gs.said2 = 0; W.g.pose = 'swing'; } } break;
+      case 'hide': want = gs.tgt; if (Math.hypot(gs.tgt.x - g.x, gs.tgt.z - g.z) < .6) { W.g.squat = lerp(W.g.squat, .85, .2); face = Math.atan2(dx, dz); if (dist < 4.2 || gs.t > 14) { W.g.squat = 0; W.g.pose = 'cheer'; W.g.setExpr('big', 1.4); W.fx('😜'); gs.state = 'pop'; gs.t = 0; } } break;
       case 'pop': W.g.squat = 0; face = Math.atan2(dx, dz); if (gs.t > 1.3) { W.g.pose = 'swing'; gs.state = 'follow'; } break;
       case 'aim': face = Math.atan2(dx, dz); if (gs.t > 1.0) { W.g.throwT = .5; Aud.sfx('whoosh'); gs.state = 'throw'; gs.t = 0; gs.from = W.g.root.position.clone().setY(1.7); const T = .75; gs.to = new THREE.Vector3(p.x + W.vel.x * T, 1.2, p.z + W.vel.z * T); W.ball.visible = true; } break;
       case 'throw': {
         face = Math.atan2(dx, dz); const T = .75, k = clamp(gs.t / T, 0, 1); W.ball.position.set(lerp(gs.from.x, gs.to.x, k), lerp(gs.from.y, gs.to.y, k) + Math.sin(k * PI) * 1.4, lerp(gs.from.z, gs.to.z, k));
-        if (k >= 1) { W.ball.visible = false; const hit = Math.hypot(W.pos.x - gs.to.x, W.pos.z - gs.to.z) < 1.25 && !W.paused; if (hit) { splat(5); W.p.setExpr('open', 1.5); W.g.setExpr('big', 1.8); W.say('girl', pick(['Touché ! 😆', 'En plein dans le mille !', 'Haha, la tête que tu fais !']), 2200); } else { W.say('girl', 'Raté… 😤', 1600); Aud.sfx('pop'); } gs.state = 'follow'; gs.cd = rnd(9, 14); }
+        if (k >= 1) { W.ball.visible = false; const hit = Math.hypot(W.pos.x - gs.to.x, W.pos.z - gs.to.z) < 1.25 && !W.paused; if (hit) { splat(5); W.p.setExpr('open', 1.5); W.g.setExpr('big', 1.8); W.fx('😆'); } else { W.g.setExpr('bad', 1.4); W.fx('😤'); Aud.sfx('pop'); } gs.state = 'follow'; gs.cd = rnd(16, 24); }
         break;
       }
     }
@@ -496,7 +498,7 @@ function buildWorld() {
     let near = -1; for (const d of DOORS) { if (Math.hypot(d.x - W.pos.x, d.z - W.pos.z) < d.r) near = d.id; }
     const act = $('act');
     if (near >= 0 && near === W.target && !W.paused) { if (act.style.display !== 'block') { act.style.display = 'block'; act.textContent = near === 3 ? 'Démarrer' : 'Entrer'; Aud.sfx('pop'); } }
-    else { if (act.style.display !== 'none') act.style.display = 'none'; if (near >= 0 && near !== W.target && W.target < 4 && W.inDoor !== near && !W.paused) { W.say('girl', pick(['Pas encore ! Un défi à la fois 😏', 'Cette porte attendra son tour !', 'Doucement, ce n\'est pas la bonne !']), 2400); } }
+    else { if (act.style.display !== 'none') act.style.display = 'none'; if (near >= 0 && near !== W.target && W.target < 4 && W.inDoor !== near && !W.paused) { W.say('girl', pick(['Pas encore ! Un défi à la fois 😏', 'Cette porte attendra son tour !', 'Doucement, ce n\'est pas la bonne !']), 2600, { force: true }); } }
     W.inDoor = near;
     // caméra
     let dist = 8.6 * (G.W < G.H ? 1.1 : 1), height = 4.9;

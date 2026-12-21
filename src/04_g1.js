@@ -113,7 +113,7 @@ function makeG1(opt) {
     sera.root.position.set(-2.4, 0, L.td / 2 + 1.9); girl.root.position.set(L.land ? 5.6 : 3.0, 0, -L.td / 2 - 3.4);
     L.gz = girl.root.position.z;
   }
-  const S = { running: false, won: false, t: 0, time: 0, started: false, pairs: 0, tries: 0, first: null, second: null, lock: 0, back: 0, miss: 0, dcd: 11, swap: null, cheer: 0, stars: 0, hop: 0, helpT: 0 };
+  const S = { running: false, won: false, t: 0, time: 0, started: false, pairs: 0, tries: 0, first: null, second: null, lock: 0, back: 0, miss: 0, dcd: 14, swap: null, cheer: 0, stars: 0, hop: 0, helpT: 0 };
   let resolve; const done = new Promise(r => resolve = r);
   function resize() {
     cam.aspect = G.W / G.H; cam.fov = 50; layout(); const tv = Math.tan(cam.fov * PI / 360), th = tv * cam.aspect, pitch = L.land ? .72 : .8;
@@ -122,7 +122,8 @@ function makeG1(opt) {
   }
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   function cardAt(px, py) { ndc.set(px / G.W * 2 - 1, -(py / G.H) * 2 + 1); ray.setFromCamera(ndc, cam); const hit = ray.intersectObjects(cards.map(c => c.edge), false)[0]; return hit ? cards[hit.object.userData.idx] : null; }
-  function say(w, t, ms) { Say.say(w, t, w === 'me' ? sera.root : girl.root, ms || 2600, 2.6); }
+  function say(w, t, ms, o) { return Say.say(w, t, w === 'me' ? sera.root : girl.root, ms || 2600, 2.6, o); }
+  function fx(txt) { const v = new THREE.Vector3(); girl.root.getWorldPosition(v); v.y += 2.3; const q = worldToScreen(v, cam); if (q.z < 1) floatText(txt, q.x, q.y); }
   function flip(c, up) { c.tgt = up ? 1 : 0; Aud.sfx('pop'); }
   function press(c) {
     if (!S.running || S.won || !c || c.matched || c.tgt === 1 || S.lock > 0 || S.swap) return false;
@@ -136,27 +137,27 @@ function makeG1(opt) {
     if (a.sym === b.sym) {
       a.matched = b.matched = true; a.pop = b.pop = .6; S.pairs++; S.miss = 0; Aud.sfx('good'); Aud.sfx('star'); burst(a.g.position.clone().setY(TY + 1)); burst(b.g.position.clone().setY(TY + 1));
       S.first = S.second = null; S.lock = .35; S.cheer = 1.1; sera.pose = 'cheer'; sera.setExpr('big', 1.1);
-      if (S.pairs >= NP) win(); else if (S.pairs === 1 || S.pairs === 5) say('me', pick(['Une paire ! 🎉', 'Je m\'en souvenais ! 😎', 'Trop fort ! 💪']), 1800);
+      if (S.pairs >= NP) win();
     } else {
       S.miss++; Aud.sfx('bad'); sera.setExpr('open', .9); S.back = .75; S.lock = .75;
-      if (S.miss >= 2 && Math.random() < .6) { girl.setExpr('big', 1.4); girl.pose = 'cheer'; setTimeout(() => { if (!S.won) girl.pose = 'swing'; }, 900); say('girl', pick(['Hihi, raté ! 😂', 'Tu as oublié, hein ? 😜', 'C\'est pas ça du tout ! 🤭']), 1900); }
+      if (S.miss >= 2 && Math.random() < .6) { girl.setExpr('big', 1.4); girl.pose = 'cheer'; setTimeout(() => { if (!S.won) girl.pose = 'swing'; }, 900); fx('😂'); }
     }
   }
   function win() {
     if (S.won) return; S.won = true; S.running = false; sera.pose = 'cheer'; sera.setExpr('big', 9); girl.pose = 'cheer'; girl.setExpr('happy', 9); Aud.sfx('win');
-    for (const c of cards) { c.matched = true; c.tgt = 1; c.pop = .9 + c.i * .03; } say('girl', 'Mmh… pas mal, pour une fois ! 😏', 2400); setTimeout(() => resolve('win'), 900);
+    for (const c of cards) { c.matched = true; c.tgt = 1; c.pop = .9 + c.i * .03; } say('girl', 'Mmh… pas mal, pour une fois ! 😏', 2400, { force: true }); setTimeout(() => resolve('win'), 900);
   }
   function distract() {
     const k = Math.random(); const faceUp = cards.filter(c => !c.matched && c.tgt === 0);
-    if (k < .3) { girl.setExpr('big', 1.8); girl.pose = 'wave'; S.hop = .6; Aud.sfx('whoosh'); say('girl', pick(['Bouh ! Regarde ma grimace ! 😝', 'Hé Seraphou, regarde-moi ! 🤪', 'Bleeeh ! 😜']), 2200); setTimeout(() => { if (!S.won) girl.pose = 'swing'; }, 1900); }
+    if (k < .3) { girl.setExpr('big', 1.8); girl.pose = 'wave'; S.hop = .6; Aud.sfx('whoosh'); fx('😝'); setTimeout(() => { if (!S.won) girl.pose = 'swing'; }, 1900); }
     else if (k < .55 && faceUp.length >= 4) {
-      say('girl', 'Mélange, mélange… 🌀', 1500); girl.pose = 'cheer'; setTimeout(() => { if (!S.won) girl.pose = 'swing'; }, 1500);
+      girl.pose = 'cheer'; fx('🌀'); setTimeout(() => { if (!S.won) girl.pose = 'swing'; }, 1500);
       const pool = faceUp.slice().sort(() => Math.random() - .5), pairs = []; for (let i = 0; i + 1 < pool.length && pairs.length < 3; i += 2) pairs.push([pool[i], pool[i + 1]]);
-      S.swap = { t: 0, dur: 1.2, pairs }; Aud.sfx('whoosh'); setTimeout(() => { if (!S.won) say('girl', 'Je rigole : tout est à sa place ! 😜', 2200); }, 1700);
+      S.swap = { t: 0, dur: 1.2, pairs }; Aud.sfx('whoosh'); setTimeout(() => { if (!S.won) say('girl', 'Je rigole : tout est à sa place ! 😜', 2400, { force: true }); }, 1700);
     }
-    else if (k < .75) { girl.pose = 'point'; girl.setExpr('smug', 2.2); say('girl', 'Psst… je t\'aide : c\'est celle du milieu ! 😇', 1900); setTimeout(() => { if (!S.won) { say('girl', '…Ou pas ! Hihi 😈', 1700); girl.pose = 'swing'; } }, 2100); }
-    else if (k < .9) { girl.throwT = .5; say('girl', 'Prends ça ! ❄️', 1100); setTimeout(() => { if (S.running) splat(3); }, 700); }
-    else say('girl', pick(['Tu as déjà oublié où elle était ? 😏', 'Concentre-toi, Seraphou ! 🧠', 'Je compte les points, hein ! 😉']), 2300);
+    else if (k < .75) { girl.pose = 'point'; girl.setExpr('smug', 2.2); if (!S.helped) { S.helped = 1; say('girl', 'Psst… je t\'aide : c\'est celle du milieu ! 😇', 2600); } else fx('🤫'); setTimeout(() => { if (!S.won) girl.pose = 'swing'; }, 2100); }
+    else if (k < .9) { girl.throwT = .5; setTimeout(() => { if (S.running) splat(3); }, 700); }
+    else { girl.setExpr('smug', 2); girl.pose = 'wave'; fx('😏'); setTimeout(() => { if (!S.won) girl.pose = 'swing'; }, 1500); }
   }
   const api = {
     obj: 'Retourne deux cartes à la fois : retrouve toutes les paires !',
@@ -166,7 +167,7 @@ function makeG1(opt) {
       update(dt) {
         S.t += dt; if (S.started && S.running) S.time += dt;
         if (S.lock > 0 && S.lock < 90) { S.lock -= dt; if (S.back > 0) { S.back -= dt; if (S.back <= 0 && S.first && S.second) { flip(S.first, false); flip(S.second, false); S.first = S.second = null; } } }
-        if (S.running && !S.won) { S.dcd -= dt; if (S.dcd <= 0 && !S.first && !S.swap && S.lock <= 0) { S.dcd = rnd(11, 15); distract(); } }
+        if (S.running && !S.won) { S.dcd -= dt; if (S.dcd <= 0 && !S.first && !S.swap && S.lock <= 0) { S.dcd = rnd(17, 25); distract(); } }
         if (S.cheer > 0) { S.cheer -= dt; if (S.cheer <= 0 && !S.won) sera.pose = 'swing'; }
         /* mélange visuel (les cartes reviennent toutes à leur place) */
         let sw = null; if (S.swap) { S.swap.t += dt; sw = S.swap; if (sw.t >= sw.dur) { S.swap = null; sw = null; } }
@@ -181,7 +182,7 @@ function makeG1(opt) {
         if (S.running || S.won) { const m = Math.floor(S.time / 60), s = Math.floor(S.time % 60); miniHud({ time: m + ':' + (s < 10 ? '0' : '') + s, a: '🃏 ' + S.pairs + '/' + NP + ' · 🎯 ' + S.tries }); }
       }
     },
-    begin() { S.running = true; say('me', 'Concentration… 🧠', 1800); setTimeout(() => say('girl', 'Je vais te déconcentrer, tu verras ! 😈', 2600), 1800); },
+    begin() { S.running = true; setTimeout(() => { if (S.running) say('girl', 'Je vais te déconcentrer, tu verras ! 😈', 2800, { force: true }); }, 400); },
     done, dispose() { Say.clear(); resetMiniHud(); }
   };
   resize();

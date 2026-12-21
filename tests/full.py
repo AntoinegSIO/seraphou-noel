@@ -5,6 +5,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(executable_path='/usr/bin/google-chrome',headless=True,args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required'])
     pg=b.new_page(viewport={'width':W,'height':H},device_scale_factor=1,has_touch=True)
     errs=[]; pg.on('console',lambda m: errs.append(m.type+': '+m.text) if m.type=='error' else None); pg.on('pageerror',lambda e: errs.append('PAGEERR: '+str(e)))
+    pg.add_init_script("window.__maxBub=0;window.__bubs=[];document.addEventListener('DOMContentLoaded',()=>{const bx=document.getElementById('bubs');new MutationObserver(m=>{for(const r of m)for(const a of r.addedNodes){if(a.className&&String(a.className).includes('bub'))window.__bubs.push(a.innerText.replace(/\\n/g,': '));}const n=bx.querySelectorAll('.bub').length;if(n>window.__maxBub)window.__maxBub=n;}).observe(bx,{childList:true});});")
     pg.goto('file:///home/claude/sera/out/index.html#test'); pg.wait_for_timeout(1500); pg.evaluate("G.maxDt=.2")
     ev=pg.evaluate
     def shot(n): pg.screenshot(path=f'shots/F_{n}_{W}.png'); print('shot',n,flush=True)
@@ -44,7 +45,7 @@ with sync_playwright() as p:
             print('g1 pairs', ev("__cur.S.pairs"), 'tries', ev("__cur.S.tries"))
         elif i==1:
             def posc(c): return ev("(c)=>{ const v=new THREE.Vector3(c-3, 5.6, .2); v.project(__cur.cam); return [(v.x*.5+.5)*G.W, (-v.y*.5+.5)*G.H] }", c)
-            ev("__cur.setLevel(0)"); n=0
+            n=0
             while n<30 and not ev("__cur.S.over"):
                 waitfor("__cur.S.turn==='player' || __cur.S.over",60)
                 if ev("__cur.S.over"): break
@@ -74,5 +75,6 @@ with sync_playwright() as p:
         if i<3: waitfor("busy===false",40); pg.wait_for_timeout(800); print('back in world, step', ev("__sera.G.step")); shot(f'world{i+1}')
     waitfor("document.getElementById('scrFinal').classList.contains('on')",40); pg.wait_for_timeout(3000); shot('final'); print('final:', ev("document.getElementById('fTitle').textContent"))
     print('save:', ev("localStorage.getItem('seraphou_noel_v1')"))
+    print('MAXBUB', ev('window.__maxBub'), 'COUNT', ev('window.__bubs.length')); print(ev('JSON.stringify(window.__bubs)'))
     for e in errs[:15]: print(e)
     b.close()

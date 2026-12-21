@@ -1,8 +1,9 @@
 'use strict';
 /* =====================================================================
-   Épreuve 2 : Puissance 4 — le duel des robots
-   Vrai Puissance 4 (7 colonnes × 6 lignes) contre ROBO-NOËL, dans un atelier
-   futuriste d'une maison hollandaise décorée pour Noël. IA minimax à 3 niveaux.
+   Épreuve 2 : Puissance 4 contre MOON
+   Vrai Puissance 4 (7 colonnes × 6 lignes) : SERAPHOU affronte MOON dans l'atelier
+   d'une maison hollandaise décorée pour Noël. Un seul niveau (facile à intermédiaire) :
+   Moon est une joueuse étourdie, qui s'améliore à peine et qui laisse sa chance au joueur.
    ===================================================================== */
 const C4_ORDER = [3, 2, 4, 1, 5, 0, 6];
 const C4_WINS = (() => {
@@ -61,51 +62,30 @@ function c4Pick(b, h, p, depth, rand) {
   for (const c of legal) { const i = h[c] * 7 + c; b[i] = p; h[c]++; const v = -c4Nega(b, h, depth - 1, -1e9, 1e9, 3 - p, i); h[c]--; b[i] = 0; if (v > bv) { bv = v; bs = [c]; } else if (v === bv) bs.push(c); }
   return depth < 6 ? pick(bs) : bs[0];
 }
-const C4_LEVELS = [{ n: 'Facile', d: 2, r: .3 }, { n: 'Normal', d: 4, r: .08 }, { n: 'Difficile', d: 6, r: 0 }];
 
-/* ---------- le robot ---------- */
-function robotFaceTex(kind) {
-  return cg('rf' + kind, () => canvasTex(256, 160, (x, w, h) => {
-    x.fillStyle = '#04161c'; rr(x, 0, 0, w, h, 24); x.fill();
-    const col = kind === 'angry' ? '#ff6a5a' : '#6af4ff'; x.shadowColor = col; x.shadowBlur = 16; x.fillStyle = col; x.strokeStyle = col; x.lineWidth = 13; x.lineCap = 'round';
-    const ex = [72, 184], ey = 62;
-    const smile = () => { x.beginPath(); x.arc(128, 96, 30, .18 * PI, .82 * PI); x.stroke(); };
-    if (kind === 'ok') { for (const a of ex) { rr(x, a - 19, ey - 25, 38, 50, 12); x.fill(); } smile(); }
-    else if (kind === 'happy') { for (const a of ex) { x.beginPath(); x.arc(a, ey + 12, 24, 1.1 * PI, 1.9 * PI); x.stroke(); } x.beginPath(); x.arc(128, 90, 38, .08 * PI, .92 * PI); x.stroke(); }
-    else if (kind === 'think') { rr(x, ex[0] - 19, ey - 25, 38, 50, 12); x.fill(); rr(x, ex[1] - 13, ey - 13, 28, 28, 10); x.fill(); for (let i = 0; i < 3; i++) { x.beginPath(); x.arc(98 + i * 30, 126, 7, 0, TAU); x.fill(); } }
-    else if (kind === 'angry') { for (const [i, a] of ex.entries()) { x.save(); x.translate(a, ey + 6); x.rotate((i ? -1 : 1) * .35); rr(x, -23, -13, 46, 28, 8); x.fill(); x.restore(); } x.beginPath(); x.moveTo(92, 128); x.lineTo(164, 128); x.stroke(); }
-    else if (kind === 'sad') { for (const a of ex) { x.beginPath(); x.moveTo(a - 20, ey - 18); x.lineTo(a + 20, ey + 22); x.moveTo(a + 20, ey - 18); x.lineTo(a - 20, ey + 22); x.stroke(); } x.beginPath(); x.arc(128, 150, 28, 1.2 * PI, 1.8 * PI); x.stroke(); }
-    else if (kind === 'smug') { for (const a of ex) { rr(x, a - 20, ey - 8, 40, 30, 10); x.fill(); x.fillStyle = '#04161c'; x.fillRect(a - 24, ey - 14, 48, 16); x.fillStyle = col; } x.beginPath(); x.moveTo(94, 112); x.quadraticCurveTo(140, 132, 170, 98); x.stroke(); }
-  }));
+/* Moon joue comme une joueuse pressée : elle voit presque toujours un coup gagnant, bloque
+   seulement de temps en temps, joue souvent un peu au hasard et tombe dans les pièges.
+   `fails` = nombre de manches déjà perdues : elle devient de plus en plus étourdie. */
+function moonLevel(fails) { return fails <= 0 ? { win: .8, block: .5, rand: .38, trap: .6 } : fails === 1 ? { win: .7, block: .38, rand: .45, trap: .45 } : { win: .5, block: .22, rand: .55, trap: .3 }; }
+function moonPick(b, h, L) {
+  const legal = C4_ORDER.filter(c => h[c] < 6); if (!legal.length) return -1;
+  const wins = [], blocks = [], poison = [];
+  for (const c of legal) {
+    const i = h[c] * 7 + c;
+    b[i] = 2; if (c4Four(b, i, 2)) wins.push(c); b[i] = 1; if (c4Four(b, i, 1)) blocks.push(c);
+    if (h[c] < 5) { b[i] = 2; b[i + 7] = 1; if (c4Four(b, i + 7, 1)) poison.push(c); b[i + 7] = 0; }
+    b[i] = 0;
+  }
+  if (wins.length && Math.random() < L.win) return wins[0];
+  if (blocks.length && Math.random() < L.block) return blocks[0];
+  let cand = legal; if (poison.length && Math.random() < L.trap) { const ok = legal.filter(c => !poison.includes(c)); if (ok.length) cand = ok; }
+  if (Math.random() < L.rand) { const wt = [1, 2, 3, 4, 3, 2, 1]; let tot = 0; for (const c of cand) tot += wt[c]; let r = Math.random() * tot; for (const c of cand) { r -= wt[c]; if (r <= 0) return c; } return cand[0]; }
+  let best = -1e9, bs = []; for (const c of cand) { const i = h[c] * 7 + c; b[i] = 2; const v = c4Eval(b, 2) + Math.random() * 4; b[i] = 0; if (v > best) { best = v; bs = [c]; } }
+  return bs[0];
 }
-function makeRobot() {
-  const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
-  const teal = tm(0x1fb6a6), steel = tm(0xe4edf2), dark = tm(0x2b3440), red = tm(0xd9232d), white = tm(0xffffff), gold = tm(0xffc83a), cyan = new THREE.MeshBasicMaterial({ color: 0x6af4ff });
-  for (const s of [-1, 1]) { mesh(body, BOX(.55, .5, 1.5), dark, s * .72, .25, 0); for (const z of [-.75, .75]) mesh(body, CYL(.27, .27, .56, 12), dark, s * .72, .27, z).rotation.z = PI / 2; mesh(body, BOX(.6, .08, 1.2), tm(0x57ffe6), s * .72, .02, 0); }
-  mesh(body, BOX(1.7, 1.1, 1.2), teal, 0, 1.05, 0); mesh(body, BOX(1.76, .16, 1.26), red, 0, .66, 0); mesh(body, BOX(1.76, .16, 1.26), white, 0, .5, 0);
-  const chest = new THREE.Mesh(new THREE.PlaneGeometry(.95, .6), new THREE.MeshBasicMaterial({ map: canvasTex(128, 80, (x, w, h) => { x.fillStyle = '#04161c'; rr(x, 0, 0, w, h, 10); x.fill(); x.font = '52px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('🎄', w / 2, h / 2 + 3); }) })); chest.position.set(0, 1.18, .61); body.add(chest);
-  const hp = new THREE.Group(); hp.position.set(0, 1.62, 0); body.add(hp);
-  mesh(hp, CYL(.2, .26, .16, 10), dark, 0, .02, 0); const hd = new THREE.Group(); hd.position.y = .1; hp.add(hd);
-  mesh(hd, BOX(1.45, 1.0, 1.15), steel, 0, .55, 0); mesh(hd, BOX(1.5, .12, 1.2), teal, 0, .12, 0);
-  const face = new THREE.Mesh(new THREE.PlaneGeometry(1.2, .74), new THREE.MeshBasicMaterial({ map: robotFaceTex('ok') })); face.position.set(0, .56, .585); hd.add(face);
-  for (const s of [-1, 1]) { const e = mesh(hd, CYL(.24, .24, .16, 12), teal, s * .8, .56, 0); e.rotation.z = PI / 2; mesh(hd, CYL(.14, .14, .18, 10), cyan, s * .81, .56, 0).rotation.z = PI / 2; }
-  mesh(hd, CYL(.04, .04, .42, 6), dark, .38, 1.2, 0); const ant = mesh(hd, SPH(.1, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff4a5a }), .38, 1.45, 0);
-  const hat = new THREE.Group(); hat.position.set(-.18, 1.0, -.02); hat.rotation.z = .22; hd.add(hat);
-  mesh(hat, new THREE.ConeGeometry(.52, .9, 12), red, 0, .42, 0).rotation.z = .18; mesh(hat, CYL(.6, .6, .2, 14), white, 0, 0, 0); mesh(hat, SPH(.14, 8, 6), white, .17, .88, 0);
-  const arms = []; for (const s of [-1, 1]) { const ap = new THREE.Group(); ap.position.set(s * 1.0, 1.4, 0); body.add(ap); mesh(ap, CYL(.14, .14, .9, 8), steel, 0, -.45, 0); mesh(ap, SPH(.19, 8, 6), teal, 0, 0, 0); mesh(ap, SPH(.24, 8, 6), gold, 0, -1.0, 0); arms.push(ap); }
-  const R = { root, body, hd, face, arms, t: 0, exp: 'ok', expT: 0, look: 0, jump: 0, think: false, sad: false, dance: 0, pt: 0 };
-  R.setExpr = (k, secs) => { R.exp = k; R.expT = secs || 0; face.material.map = robotFaceTex(k); };
-  R.update = (dt) => {
-    R.t += dt; const t = R.t; if (R.expT > 0) { R.expT -= dt; if (R.expT <= 0 && R.exp !== 'sad') R.setExpr(R.think ? 'think' : 'ok'); }
-    const jy = R.jump > 0 ? Math.abs(Math.sin(R.jump * 9)) * .5 : 0; R.jump = Math.max(0, R.jump - dt);
-    body.position.y = Math.sin(t * 2.2) * .03 + jy + (R.dance > 0 ? Math.abs(Math.sin(t * 8)) * .25 : 0); R.dance = Math.max(0, R.dance - dt);
-    ant.scale.setScalar(1 + .35 * Math.sin(t * 6)); hd.rotation.y = damp(hd.rotation.y, R.think ? Math.sin(t * 3) * .35 : R.look, 6, dt);
-    hd.rotation.x = damp(hd.rotation.x, R.sad ? .38 : R.think ? Math.sin(t * 5) * .05 : 0, 5, dt); hd.rotation.z = R.dance > 0 ? Math.sin(t * 9) * .12 : 0;
-    const up = R.dance > 0 || R.jump > 0; arms[0].rotation.z = damp(arms[0].rotation.z, up ? -2.5 : R.think ? -.9 + Math.sin(t * 9) * .25 : -.08, 8, dt);
-    arms[1].rotation.z = damp(arms[1].rotation.z, up ? 2.5 : R.pt > 0 ? 2.2 : .08, 8, dt); R.pt = Math.max(0, R.pt - dt);
-  };
-  return R;
-}
+/* y a-t-il une colonne où le joueur p gagne immédiatement ? (pour les réactions de Moon) */
+function c4Threat(b, h, p) { for (let c = 0; c < 7; c++) { if (h[c] >= 6) continue; const i = h[c] * 7 + c; b[i] = p; const w = c4Four(b, i, p); b[i] = 0; if (w) return c; } return -1; }
+
 function miniBotB(b, x, z, y, s, col) { /* petits robots décoratifs (étagères, sol) */
   b.box(.7 * s, .6 * s, .55 * s, x, y + .3 * s, z, col); b.box(.55 * s, .42 * s, .45 * s, x, y + .82 * s, z, 0xe4edf2); b.cyl(.02 * s, .3 * s, x, y + 1.2 * s, z, 0x2b3440, true); b.sph(.07 * s, x, y + 1.38 * s, z, 0xff4a5a);
   b.box(.38 * s, .1 * s, .05 * s, x, y + .86 * s, z + .23 * s, 0x6af4ff); b.cone(.2 * s, .32 * s, x - .05 * s, y + 1.18 * s, z, 0xd9232d, true); b.sph(.05 * s, x - .05 * s, y + 1.36 * s, z, 0xffffff);
@@ -157,52 +137,45 @@ function makeG2(opt) {
   const colX = c => c - 3, rowY = r => BY - 2.5 + r, DZ = .2;
   const glowM = (c) => new THREE.SpriteMaterial({ map: glowTex, color: c, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: .0 });
   /* --- personnages --- */
-  const sera = makeSera(), girl = makeGirl(), robot = makeRobot(); scene.add(sera.root, girl.root, robot.root); sera.pose = 'swing'; girl.pose = 'sit';
-  const stool = new THREE.Group(); { const sb = new Batch(); sb.cyl(.62, .8, 0, .4, 0, 0xd9232d, true); sb.cyl(.66, .12, 0, .82, 0, 0xffffff, true); stool.add(sb.build()); } scene.add(stool);
-  const padM = new THREE.Mesh(new THREE.RingGeometry(1.2, 1.6, 32), new THREE.MeshBasicMaterial({ color: 0x6af4ff, transparent: true, opacity: .6, blending: THREE.AdditiveBlending, depthWrite: false })); padM.rotation.x = -PI / 2; padM.position.y = .04; scene.add(padM);
+  const sera = makeSera(), girl = makeGirl(); scene.add(sera.root, girl.root); sera.pose = 'swing'; girl.pose = 'swing';
+  /* Moon « robot » : petite touche rigolote, un serre-tête à antennes lumineuses */
+  { const dk = tm(0x2b3440), hb = new THREE.Mesh(new THREE.TorusGeometry(.47, .03, 6, 22, PI), tm(0x1fb6a6)); hb.rotation.x = -.15; girl.head.add(hb);
+    for (const [s2, col] of [[-1, 0xff4a5a], [1, 0x6af4ff]]) { const st = mesh(girl.head, CYL(.016, .016, .42, 6), dk, s2 * .2, .66, -.02); st.rotation.z = -s2 * .32; mesh(girl.head, SPH(.07, 8, 6), new THREE.MeshBasicMaterial({ color: col }), s2 * .295, .88, -.02); } }
+  const padGeo = new THREE.RingGeometry(1.15, 1.55, 32), mkPad = (c) => { const m = new THREE.Mesh(padGeo, new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .6, blending: THREE.AdditiveBlending, depthWrite: false })); m.rotation.x = -PI / 2; m.position.y = .04; scene.add(m); return m; };
+  const padS = mkPad(0xff5a64), padM = mkPad(0xffd84a);
   /* --- état --- */
   const b = new Int8Array(42), h = new Int8Array(7), discs = [];
-  const S = { running: false, won: false, over: false, t: 0, turn: 'player', lvl: opt.easy ? 0 : 1, moves: 0, hover: -1, drop: null, think: 0, ai: -1, end: 0, line: null, winner: 0, wcd: 6, tauntT: 4, lastTaunt: 0, shake: 0, jig: 0, plays: 0 };
+  const S = { running: false, won: false, over: false, t: 0, turn: 'player', fails: opt.fails !== undefined ? opt.fails : opt.easy ? 2 : 0, moves: 0, hover: -1, drop: null, think: 0, ai: -1, end: 0, line: null, winner: 0, wcd: 6, idle: 0, shake: 0, jig: 0, plays: 0, said: 0, grimT: 0, surpT: 0 };
+  const M = { think: false, hop: 0, pt: 0, stomp: 0, yaw: -.3, yawT: -.3, wave: 0, cheer: 0 }; S.L = moonLevel(S.fails);
   let resolve; const done = new Promise(r => resolve = r);
   const ghost = makeDisc(1); ghost.traverse(o => { if (o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = .55; } }); ghost.visible = false; ghost.position.z = DZ; scene.add(ghost);
   const L = { land: null };
   function layout() {
     const land = G.W > G.H * 1.1; if (land === L.land) return; L.land = land;
-    const bx = land ? 8.6 : 2.3, gx = land ? 6.0 : .2, z0 = land ? 2.2 : 6.6;
-    sera.root.position.set(land ? -8.6 : -2.5, 0, z0); sera.root.rotation.y = .3; robot.root.position.set(bx, 0, z0); robot.root.rotation.y = -.25; robot.root.scale.setScalar(land ? .82 : .72); stool.position.set(gx, 0, z0 + .5);
-    girl.root.position.set(gx, .0, z0 + .5); girl.root.rotation.y = -.2; padM.position.set(bx, .04, z0); padM.scale.setScalar(.85);
+    const bx = land ? 8.2 : 2.6, z0 = land ? 2.2 : 6.6;
+    sera.root.position.set(land ? -8.2 : -2.6, 0, z0); sera.root.rotation.y = .3; girl.root.position.set(bx, 0, z0); M.yaw = M.yawT = -.3; girl.root.rotation.y = -.3;
+    padS.position.set(sera.root.position.x, .04, z0); padM.position.set(bx, .04, z0); padS.scale.setScalar(.8); padM.scale.setScalar(.8);
   }
   function resize() {
     cam.aspect = G.W / G.H; cam.fov = 50; layout(); const tv = Math.tan(cam.fov * PI / 360), th = tv * cam.aspect, pitch = L.land ? .2 : .4;
-    const d = L.land ? Math.max(12.6, 11.5 / th) : Math.max(5.0 / th, 17); const ty = L.land ? 4.6 : 4.3; sel.classList.toggle('top', !L.land);
+    const d = L.land ? Math.max(12.6, 11.5 / th) : Math.max(5.0 / th, 17); const ty = L.land ? 4.6 : 4.3;
     cam.position.set(0, ty + d * Math.sin(pitch), d * Math.cos(pitch)); cam.lookAt(0, ty, 0); cam.updateProjectionMatrix();
   }
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -DZ), hitP = new THREE.Vector3();
   function colAt(px, py) { ndc.set(px / G.W * 2 - 1, -(py / G.H) * 2 + 1); ray.setFromCamera(ndc, cam); if (!ray.ray.intersectPlane(plane, hitP)) return -1; return clamp(Math.round(hitP.x + 3), 0, 6); }
-  function say(w, t, ms) { Say.say(w, t, w === 'me' ? sera.root : w === 'girl' ? girl.root : robot.root, ms || 2600, L.land ? (w === 'girl' ? 2.2 : w === 'bot' ? 3.0 : 3.1) : (w === 'girl' ? 1.9 : w === 'bot' ? 2.6 : 2.8)); }
-  /* répliques */
+  /* Moon parle très peu : une phrase d'accueil, une petite pique de temps en temps. Le reste, ce sont des mimiques. */
+  function say(w, t, ms, o) { return Say.say(w, t, w === 'me' ? sera.root : girl.root, ms || 2600, L.land ? 3.1 : 2.8, o); }
   const T = {
-    botThink: ['Calcul en cours… 🧮', 'Hmm… 4 milliards de possibilités… 💭', 'Chargement de ma victoire… ⏳', 'Bip boup… je réfléchis ! 🤖'],
-    botMove: ['Bip ! Et hop, par ici ! 😎', 'Ça, c\'est du calcul de haut niveau ! 🧠', 'Tu ne l\'avais pas vue venir, celle-là ! 😏', 'Mes circuits sont en feu ! 🔥', 'Même mon grille-pain joue mieux que toi ! 🍞'],
-    botHurt: ['Hé ! Tu as triché ! …Non ? 😳', 'Hmm, pas mal pour un humain… 🤨', 'Erreur 404 : mon plan a disparu ! 😵', 'Tu as osé me bloquer ?! 😤'],
-    girlGo: ['Vas-y ROBO ! Écrase-le ! 📣', 'Allez petit robot, tu peux le faire ! 💪', 'Seraphou joue comme un grille-pain ! 😂', 'Bravo le robot ! 👏'],
-    girlTease: ['Tu es sûr de ton coup, Seraphou ? 😏', 'Le robot va te donner une leçon ! 🤭', 'Même moi je jouerais mieux, et je ne joue pas ! 😜'],
-    me: ['Hmm, laisse-moi réfléchir… 🤔', 'Je vois ton plan, petit robot ! 👀', 'À moi de jouer ! 💪']
+    hi: ['Prépare-toi à perdre, Seraphou ! 😏', 'Tu vas voir comment je joue ! 😏'],
+    cocky: ['Je sens que ça va être pour moi… 😏', 'Alors, tu stresses un peu ? 😜'],
+    hurt: ['Hé ! Tu as bloqué mon plan ! 😤', 'Hmm… pas mal du tout. 🤨']
   };
-  function taunt(kind) {
-    if (S.t - S.lastTaunt < 2.6) return; S.lastTaunt = S.t;
-    if (kind === 'move') { say('bot', pick(T.botMove), 2300); if (Math.random() < .55) setTimeout(() => { if (S.running) { girl.setExpr('big', 1.4); S.jig = 1; say('girl', pick(T.girlGo), 2300); } }, 900); }
-    else if (kind === 'hurt') { say('bot', pick(T.botHurt), 2300); robot.setExpr('angry', 1.6); if (Math.random() < .6) setTimeout(() => { if (S.running) say('girl', pick(T.girlTease), 2300); }, 900); }
-  }
-  function setLevel(i) { S.lvl = i; const bt = document.querySelectorAll('#diffSel button'); bt.forEach((e, k) => e.classList.toggle('on', k === i)); }
-  /* sélecteur de difficulté (bouton HTML) */
-  const sel = document.createElement('div'); sel.id = 'diffSel'; sel.innerHTML = '<span>🤖 Niveau</span>' + C4_LEVELS.map((l, i) => '<button data-i="' + i + '">' + l.n + '</button>').join(''); document.body.appendChild(sel);
-  sel.querySelectorAll('button').forEach(e => e.addEventListener('pointerdown', ev => { ev.stopPropagation(); Aud.sfx('click'); setLevel(+e.dataset.i); toast('Niveau : ' + C4_LEVELS[+e.dataset.i].n + ' 🤖', 1400); }));
-  setLevel(S.lvl);
+  /* petites bulles d'emoji au-dessus de Moon (animations plutôt que dialogues) */
+  function fx(txt, who, dy) { const o = who === 'me' ? sera : girl, v = new THREE.Vector3(); o.root.getWorldPosition(v); v.y += dy || 2.4; const q = worldToScreen(v, cam); if (q.z < 1) floatText(txt, q.x, q.y); }
   /* --- règles --- */
   function legal(c) { return c >= 0 && c < 7 && h[c] < 6; }
   function startDrop(c, p) {
-    const row = h[c]; h[c]++; b[row * 7 + c] = p; S.moves++;
+    const row = h[c]; if (p === 1) S.hadThreat = c4Threat(b, h, 2); h[c]++; b[row * 7 + c] = p; S.moves++;
     const m = makeDisc(p); m.position.set(colX(c), BY + BH / 2 + 1.6, DZ); scene.add(m);
     S.drop = { c, row, p, m, y: BY + BH / 2 + 1.6, vy: 0, ty: rowY(row), bounce: 0, landed: false }; discs.push({ m, c, row, p, idx: row * 7 + c }); Aud.sfx('whoosh');
     S.turn = 'anim'; ghost.visible = false;
@@ -210,24 +183,35 @@ function makeG2(opt) {
   function afterLand() {
     const d = S.drop; S.drop = null; Aud.sfx('click'); const idx = d.row * 7 + d.c, line = c4Line(b, idx, d.p);
     if (line) { endGame(d.p, line); return; }
-    if (S.moves >= 42) { Aud.sfx('bad'); say('bot', 'Égalité ?! On recommence, vite ! 😮', 2400); S.end = -1; S.turn = 'reset'; S.resetT = 1.8; return; }
-    if (d.p === 1) { S.turn = 'robot'; S.think = rnd(.9, 1.5); robot.think = true; robot.setExpr('think', 0); const lv = C4_LEVELS[S.lvl]; S.ai = c4Pick(b, h, 2, lv.d, lv.r); if (Math.random() < .5) say('bot', pick(T.botThink), 1400); }
-    else { S.turn = 'player'; robot.think = false; robot.setExpr('ok', 0); }
+    if (S.moves >= 42) { Aud.sfx('bad'); toast('Égalité ! On recommence 🔄', 1800); girl.setExpr('open', 1.4); fx('😮', 'girl'); S.end = -1; S.turn = 'reset'; S.resetT = 1.8; return; }
+    if (d.p === 1) {
+      /* réactions de Moon au coup de Seraphou : surprise s'il bloque son coup gagnant ou s'il prépare un coup gagnant */
+      const blocked = S.hadThreat >= 0 && d.c === S.hadThreat, danger = c4Threat(b, h, 1) >= 0;
+      if ((blocked || danger) && S.t - S.surpT > 6) { S.surpT = S.t; girl.setExpr('open', 1.5); M.hop = .5; M.yawT = -.1; fx(blocked ? '😲' : '😳', 'girl'); if (blocked && !S.saidHurt && Math.random() < .5) { S.saidHurt = 1; setTimeout(() => { if (S.running) say('girl', pick(T.hurt), 2600); }, 700); } }
+      S.turn = 'moon'; S.think = rnd(1.0, 1.7); M.think = true; S.ai = moonPick(b, h, S.L); S.idle = 0;
+    } else {
+      /* Moon vient de jouer : si elle a un coup gagnant en vue, elle fait la grimace */
+      S.turn = 'player'; M.think = false; M.yawT = -.3; S.idle = 0;
+      if (c4Threat(b, h, 2) >= 0 && S.t - S.grimT > 7) { S.grimT = S.t; setTimeout(() => { if (!S.running) return; girl.setExpr('big', 1.7); M.hop = .4; fx('😝', 'girl'); if (!S.saidCocky && Math.random() < .5) { S.saidCocky = 1; setTimeout(() => { if (S.running) say('girl', pick(T.cocky), 2400); }, 600); } }, 350); }
+    }
   }
   function endGame(p, line) {
-    S.line = line; S.winner = p; S.over = true; S.end = 2.4; S.turn = 'over'; S.running = false; S.lineT = 0;
+    S.line = line; S.winner = p; S.over = true; S.end = 2.6; S.turn = 'over'; S.running = false; S.lineT = 0; M.think = false;
     for (const dd of discs) { dd.hi = line.includes(dd.idx); if (dd.hi) { const gs = new THREE.Sprite(glowM(0xffffff)); gs.scale.set(1.9, 1.9, 1); gs.position.z = .45; dd.m.add(gs); dd.gs = gs; } }
-    if (p === 1) { Aud.sfx('win'); sera.pose = 'cheer'; sera.setExpr('big', 9); robot.sad = true; robot.think = false; robot.setExpr('sad', 99); girl.setExpr('open', 9); say('bot', 'Erreur ! Court-circuit ! Mes circuits explosent ! 😵', 3000); setTimeout(() => say('girl', 'Mmh… le robot a dû buguer ! 😳', 2600), 1000); setTimeout(() => say('me', 'Intelligence humaine : 1, robot : 0 ! 😎', 2600), 2000); }
-    else { Aud.sfx('lose'); robot.dance = 9; robot.setExpr('happy', 99); robot.think = false; sera.setExpr('open', 9); girl.setExpr('big', 9); S.jig = 3; say('bot', 'GAME OVER, humain ! Ha ha ha ! 🤖', 3000); setTimeout(() => say('girl', 'Hihi, battu par un robot ! 😆', 2600), 1000); }
+    if (p === 1) { /* Seraphou gagne : Moon fait semblant d'être vexée */
+      Aud.sfx('win'); sera.pose = 'cheer'; sera.setExpr('big', 9); girl.setExpr('angry', 99); M.stomp = 2.2; M.yawT = 1.9; setTimeout(() => { fx('💢', 'girl'); }, 300); setTimeout(() => { fx('😤', 'girl'); }, 1300); setTimeout(() => { M.yawT = 1.0; girl.setExpr('bad', 99); }, 1700);
+    } else { /* Moon gagne : petite danse de la victoire */
+      Aud.sfx('lose'); girl.pose = 'cheer'; girl.setExpr('big', 99); M.cheer = 3; sera.setExpr('open', 9); M.yawT = -.7; setTimeout(() => fx('😝', 'girl'), 300);
+    }
   }
   function play(c) { /* le joueur lâche un jeton dans la colonne c */
     if (!S.running || S.turn !== 'player' || !legal(c)) return false; startDrop(c, 1); S.plays++; return true;
   }
-  function resetBoard() { b.fill(0); h.fill(0); for (const d of discs) scene.remove(d.m); discs.length = 0; S.moves = 0; S.turn = 'player'; S.running = true; S.end = 0; S.drop = null; robot.think = false; robot.setExpr('ok', 0); say('bot', 'On remet tout à zéro, c\'est parti ! 🔄', 2000); }
+  function resetBoard() { b.fill(0); h.fill(0); for (const d of discs) scene.remove(d.m); discs.length = 0; S.moves = 0; S.turn = 'player'; S.running = true; S.end = 0; S.drop = null; S.idle = 0; M.think = false; girl.setExpr('happy', 0); }
   function win() { if (S.won) return; S.won = true; S.running = false; S.over = true; resolve('win'); }
   function lose() { if (S.won) return; S.over = true; S.running = false; resolve('lose'); }
   const api = {
-    obj: 'Aligne 4 jetons avant le robot ! Touche une colonne.',
+    obj: 'Aligne 4 jetons avant Moon ! Touche une colonne.',
     mode: {
       scene, cam, resize,
       handler: {
@@ -238,26 +222,31 @@ function makeG2(opt) {
         S.t += dt; if (S.shake > 0) S.shake -= dt;
         /* jeton qui tombe */
         if (S.drop) { const d = S.drop; d.vy -= 46 * dt; d.y += d.vy * dt; if (d.y <= d.ty) { d.y = d.ty; if (d.bounce < 1 && d.vy < -9) { d.vy = -d.vy * .28; d.bounce++; } else if (!d.landed) { d.landed = true; d.vy = 0; d.m.position.y = d.ty; afterLand(); } } d.m.position.y = d.y; }
-        /* tour du robot */
-        if (S.turn === 'robot' && S.running) { S.think -= dt; if (S.think <= 0) { const c = S.ai; robot.pt = .9; robot.look = clamp(-(c - 3) * .06, -.4, .4); robot.think = false; robot.setExpr('smug', 1.2); startDrop(c, 2); robot.jump = .35; setTimeout(() => { if (!S.over) taunt('move'); }, 500); } }
+        /* tour de Moon : elle réfléchit (tête qui penche), puis lâche son jeton avec un petit geste */
+        if (S.turn === 'moon' && S.running) { S.think -= dt; M.yawT = -.85; if (S.think <= 0) { const c = S.ai; M.pt = .8; M.think = false; M.hop = .38; M.yawT = -.85 + clamp((c - 3) * .05, -.2, .2); girl.setExpr('wink', .9); startDrop(c, 2); } }
         if (S.turn === 'reset') { S.resetT -= dt; if (S.resetT <= 0) resetBoard(); }
         /* aperçu du jeton du joueur */
         if (S.running && S.turn === 'player' && S.hover >= 0) { ghost.visible = true; ghost.position.set(colX(S.hover), BY + BH / 2 + 1.5 + Math.sin(S.t * 8) * .12, DZ); } else if (!S.drop) ghost.visible = false;
         /* fin de partie : la ligne gagnante brille, on rend la main au récit */
         if (S.over) { S.lineT = (S.lineT || 0) + dt; for (const dd of discs) { if (!dd.hi) continue; const k = 1 + .1 * Math.sin(S.lineT * 9 + dd.idx), sc = dd.p === S.winner ? k : 1; dd.m.scale.setScalar(sc); if (dd.gs) dd.gs.material.opacity = .55 + .35 * Math.sin(S.lineT * 9); } S.end -= dt; if (S.end <= 0 && !S.fin) { S.fin = true; S.winner === 1 ? win() : lose(); } }
-        /* personnages */
-        sera.update(dt, 0); girl.update(dt, 0); robot.update(dt); S.jig = Math.max(0, S.jig - dt);
-        girl.root.rotation.z = S.jig > 0 ? Math.sin(S.t * 14) * .07 : 0; girl.root.position.y = S.jig > 0 ? Math.abs(Math.sin(S.t * 10)) * .12 : 0;
-        sera.root.rotation.y = .3 + Math.sin(S.t * .9) * .06; padM.material.opacity = .45 + .2 * Math.sin(S.t * 3);
-        /* préparation girl : taquine de temps en temps */
-        if (S.running && S.turn === 'player') { S.tauntT -= dt; if (S.tauntT <= 0) { S.tauntT = rnd(9, 14); if (Math.random() < .5) { girl.setExpr('smug', 2); say('girl', pick(T.girlTease), 2400); } else say('me', pick(T.me), 2000); } }
-        if (S.running || S.over) miniHud({ a: S.turn === 'robot' ? '🟡 Le robot réfléchit…' : S.turn === 'over' ? (S.winner === 1 ? '🔴 Gagné !' : '🟡 Perdu…') : '🔴 À toi !', b: '⚙️ ' + C4_LEVELS[S.lvl].n });
+        /* animations de Moon */
+        sera.update(dt, 0); girl.update(dt, 0);
+        M.hop = Math.max(0, M.hop - dt); M.pt = Math.max(0, M.pt - dt); M.stomp = Math.max(0, M.stomp - dt); M.cheer = Math.max(0, M.cheer - dt); M.wave = Math.max(0, M.wave - dt);
+        M.yaw = damp(M.yaw, M.yawT, 6, dt);
+        girl.root.rotation.y = M.yaw;
+        if (!S.over) girl.pose = M.pt > 0 ? 'point' : M.wave > 0 ? 'wave' : 'swing'; else if (S.winner === 1) girl.pose = M.stomp > 0 ? 'hold' : 'swing';
+        let gy = 0, gz = 0; if (M.hop > 0) gy = Math.abs(Math.sin((1 - M.hop / .5) * PI)) * .35; if (M.stomp > 0) { gy = Math.max(0, Math.sin(S.t * 18)) * .16; gz = Math.sin(S.t * 18) * .05; } if (M.cheer > 0) gy = Math.abs(Math.sin(S.t * 10)) * .3; else if (S.over && S.winner === 2) gy = Math.abs(Math.sin(S.t * 8)) * .12;
+        if (M.think) gz = Math.sin(S.t * 3.2) * .1; girl.root.position.y = gy; girl.root.rotation.z = gz; girl.head.rotation.z = M.think ? Math.sin(S.t * 3) * .22 : girl.head.rotation.z;
+        sera.root.rotation.y = .3 + Math.sin(S.t * .9) * .06; padS.material.opacity = .45 + .2 * Math.sin(S.t * 3); padM.material.opacity = .45 + .2 * Math.sin(S.t * 3 + 1.6);
+        /* si Seraphou traîne, Moon s'impatiente (geste + petit sablier, sans texte) */
+        if (S.running && S.turn === 'player') { S.idle += dt; if (S.idle > 13) { S.idle = 0; M.wave = 1.6; girl.setExpr('smug', 1.8); fx('⏳', 'girl'); } }
+        if (S.running || S.over) miniHud({ a: S.turn === 'moon' ? '🟡 Moon réfléchit…' : S.turn === 'over' ? (S.winner === 1 ? '🔴 Gagné !' : '🟡 Perdu…') : '🔴 À toi !' });
       }
     },
-    begin() { S.running = true; setTimeout(() => say('bot', 'BIP BOP ! Je suis ROBO-NOËL, champion des galaxies ! 🤖', 3000), 300); setTimeout(() => { if (S.running) say('girl', 'Allez ROBO ! Montre-lui qui commande ! 📣', 2600); }, 3500); },
-    done, dispose() { Say.clear(); resetMiniHud(); sel.remove(); }
+    begin() { S.running = true; setTimeout(() => { if (S.running) { say('girl', pick(T.hi), 2800, { force: true }); girl.setExpr('smug', 2.4); M.wave = 1.4; } }, 500); },
+    done, dispose() { Say.clear(); resetMiniHud(); }
   };
   resize();
-  api.win = win; api.lose = lose; api.S = S; api.sera = sera; api.girl = girl; api.robot = robot; api.cam = cam; api.board = b; api.heights = h; api.play = play; api.colAt = colAt; api.best = (depth) => c4Pick(b, h, 1, depth || 5, 0); api.setLevel = setLevel;
+  api.win = win; api.lose = lose; api.S = S; api.sera = sera; api.girl = girl; api.moon = girl; api.cam = cam; api.board = b; api.heights = h; api.play = play; api.colAt = colAt; api.best = (depth) => c4Pick(b, h, 1, depth || 5, 0);
   return api;
 }
