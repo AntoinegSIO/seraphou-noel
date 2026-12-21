@@ -16,6 +16,7 @@ with sync_playwright() as p:
         print('TIMEOUT',js,flush=True); return False
     pg.click('#tStart'); waitfor("!!__sera.W && document.getElementById('scrTitle').classList.contains('off')"); waitfor("busy===false"); pg.wait_for_timeout(800)
     def scr(n): return ev("(n)=>{ const g=__cur.items.find(g=>g.userData.it.name===n); const v=new THREE.Vector3(); g.userData.it.hb.getWorldPosition(v); v.project(__cur.cam); return [(v.x*.5+.5)*G.W, (-v.y*.5+.5)*G.H] }" if False else "0") 
+    os_shot=False
     for i in range(4):
         # on marche jusqu'à la porte avec le vrai déplacement : placement à 3 m puis joystick vers la porte
         ev(f"(()=>{{ const W=__sera.W; W.setTarget({i}); const d=DOORS[{i}]; W.place(d.ex, d.ez + ({i}==2?4:{i}==3?-4:{i}==0?3:-3)*(1), 0); W.paused=false; }})()")
@@ -24,24 +25,48 @@ with sync_playwright() as p:
         if i==0: shot('door0')
         ev("document.getElementById('act').click()")
         waitfor("!!window.__cur && __cur.S && __cur.S.running===true",60); ev("G.maxDt=.2"); pg.wait_for_timeout(1000)
-        if i==2:
-            shot('g3_start')
+        shot(f'g{i+1}_start')
+        if i==0:
+            def pos(k): return ev("(i)=>{ const c=__cur.cards[i]; const v=c.g.position.clone(); v.y+=.1; v.project(__cur.cam); return [(v.x*.5+.5)*G.W, (-v.y*.5+.5)*G.H] }", k)
+            def tapc(k):
+                for _ in range(40):
+                    if ev("__cur.S.lock<=0 && !__cur.S.swap"): break
+                    pg.wait_for_timeout(150)
+                x,y=pos(k); pg.mouse.move(x,y); pg.mouse.down(); pg.mouse.up()
+            syms=ev("__cur.cards.map(c=>c.sym)"); seen={}
+            tapc(0); pg.wait_for_timeout(400); tapc(next(k for k in range(1,20) if syms[k]!=syms[0])); pg.wait_for_timeout(1500)
+            for k,sy in enumerate(syms):
+                if sy in seen:
+                    tapc(seen[sy]); pg.wait_for_timeout(600); tapc(k); pg.wait_for_timeout(1200)
+                    if ev("__cur.S.pairs")==5: shot('g1_mid')
+                else: seen[sy]=k
+                if ev("__cur.S.won"): break
+            print('g1 pairs', ev("__cur.S.pairs"), 'tries', ev("__cur.S.tries"))
+        elif i==1:
+            def posc(c): return ev("(c)=>{ const v=new THREE.Vector3(c-3, 5.6, .2); v.project(__cur.cam); return [(v.x*.5+.5)*G.W, (-v.y*.5+.5)*G.H] }", c)
+            ev("__cur.setLevel(0)"); n=0
+            while n<30 and not ev("__cur.S.over"):
+                waitfor("__cur.S.turn==='player' || __cur.S.over",60)
+                if ev("__cur.S.over"): break
+                c=ev("__cur.best(5)")
+                if not ev(f"__cur.heights[{c}]<6"): c=next(k for k in range(7) if ev(f"__cur.heights[{k}]<6"))
+                x,y=posc(c); pg.mouse.move(x,y); pg.mouse.down(); pg.mouse.up(); n+=1; pg.wait_for_timeout(300)
+                if n==3: shot('g2_mid')
+            print('g2 moves', n, ev("__cur.S.winner"))
+        elif i==2:
             def tap(n,w=1100):
                 x,y=ev("(n)=>{ const g=__cur.items.find(g=>g.userData.it.name===n); const v=new THREE.Vector3(); g.userData.it.hb.getWorldPosition(v); v.project(__cur.cam); return [(v.x*.5+.5)*G.W, (-v.y*.5+.5)*G.H] }" , n)
                 pg.mouse.move(x,y); pg.mouse.down(); pg.mouse.up(); pg.wait_for_timeout(w)
             for n in ['sofa','oven','shelf','lamp']: tap(n)
-            print('g3 seen', ev("__cur.S.seen.size"), ev("__cur.S.tmp")); shot('g3_mid')
-            tap('bed',1300); tap('gift',900)
-        elif i==3:
-            for c in range(3):
-                ev("__cur.skip()"); t0=time.time()
-                while time.time()-t0<60:
-                    if ev("document.getElementById('scrCard').classList.contains('on')"): break
-                    if c<2 and ev(f"__cur.S.circuit===({c}+1)"): break
-                    pg.wait_for_timeout(300)
-                pg.wait_for_timeout(1000)
+            print('g3 seen', ev("__cur.S.seen.size")); shot('g3_mid')
+            tap('bed',1000); tap('gift',900)
         else:
-            ev("__cur.win()")
+            bot="(()=>{const S=__cur.S; if(S.running){ let best=null,bd=1e9; for(const g of S.items){ if(g.userData.bad||g.userData.state) continue; const dy=g.userData.y-3.1; if(dy>0&&dy<bd){bd=dy;best=g;} } if(best) S.tx=best.userData.x; } })()"
+            t0=time.time()
+            while time.time()-t0<90 and not ev("__cur.S.won"):
+                ev(bot); pg.wait_for_timeout(120)
+                if int(time.time()-t0)==12 and not os_shot: pass
+            print('g4 count', ev("__cur.S.count"), 'steals', ev("__cur.S.steals"), 'miss', ev("__cur.S.miss"))
         waitfor("document.getElementById('scrCard').classList.contains('on')",40); print('card', i, ev("document.getElementById('cTitle').textContent"))
         ev("document.getElementById('cBtn').click()"); waitfor("document.getElementById('scrGift').classList.contains('on')",30); pg.wait_for_timeout(1200)
         if i==2: shot('gift3')

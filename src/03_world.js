@@ -12,10 +12,10 @@ const WALK = [
 const BRIDGES = [{ x0: -3, x1: 3 }, { x0: 57, x1: 63 }];
 const COLL = [];
 const DOORS = [
-  { id: 0, x: -27.5, z: 11.6, r: 3.3, name: 'Boutique gourmande', ex: -27.5, ez: 8.6, sy: 1.57 },
-  { id: 1, x: 10, z: -11.4, r: 3.6, name: 'Atelier des lutins', ex: 10, ez: -8.6 },
+  { id: 0, x: -27.5, z: 11.6, r: 3.3, name: 'Maison de Noël', ex: -27.5, ez: 8.6, sy: 1.57 },
+  { id: 1, x: 10, z: -11.4, r: 3.6, name: 'Atelier des robots', ex: 10, ez: -8.6 },
   { id: 2, x: 60, z: MZ + 2.4, r: 3.3, name: 'Maison mystérieuse', ex: 60, ez: MZ + 5.4 },
-  { id: 3, x: 60, z: CZ - 4.5, r: 4.0, name: 'Circuit de Noël', ex: 60, ez: CZ - 8 }
+  { id: 3, x: 60, z: CZ - 4.5, r: 4.0, name: 'Défi des gourmands', ex: 60, ez: CZ - 8 }
 ];
 function groundY(x, z) { for (const b of BRIDGES) if (x > b.x0 && x < b.x1 && z > -5 && z < 5) return Math.sin((z + 5) / 10 * PI) * .9; return 0; }
 function inWalk(x, z) { for (let i = 0; i < WALK.length; i++) { const r = WALK[i]; if (x >= r[0] && x <= r[2] && z >= r[1] && z <= r[3]) return true; } return false; }
@@ -206,7 +206,7 @@ function buildWorld() {
     for (let i = 0; i < 12; i++) { const x0 = cx + 5.6 - i * (11.2 / 12) - .47; B.box(11.2 / 12, .12, 2.1, x0, 3.5, cz - 1.0, i % 2 ? 0xffffff : 0xd9232d, 0, -.32); }
     for (let i = 0; i < 12; i++) { const x0 = cx + 5.6 - i * (11.2 / 12) - .47; B.box(11.2 / 12, .28, .14, x0, 2.78, cz - 1.93, i % 2 ? 0xffffff : 0xd9232d); L.add(x0, 2.7, cz - 2.0, XMAS[i % XMAS.length]); }
     // enseigne
-    const sign = signMesh('Boutique gourmande', 7.6, 1.5, { bg: '#5a2f18', fg: '#ffe9a8', fs: 62, w: 640, h: 126 }); sign.position.set(cx, 4.7, cz - .55); sign.rotation.y = PI; sc.add(sign); W.shopSign = sign;
+    const sign = signMesh('Maison de Noël', 7.6, 1.5, { bg: '#7a1c26', fg: '#fff0c8', stroke: '#3a0a10', fs: 66, w: 640, h: 126 }); sign.position.set(cx, 4.7, cz - .55); sign.rotation.y = PI; sc.add(sign); W.shopSign = sign;
     for (let i = 0; i < 18; i++)L.add(cx - 3.8 + i * .45, 5.6 - Math.sin(i / 17 * PI) * .3, cz - .7, XMAS[i % XMAS.length]);
     // décor devant
     for (const s of [-1, 1]) { for (let i = 0; i < 6; i++)B.cyl(.12, .5, cx + s * 5.9, .3 + i * .5, cz - 1.6, i % 2 ? 0xffffff : 0xd9232d, true); B.sph(.26, cx + s * 5.9, 3.2, cz - 1.6, 0xd9232d); }
@@ -235,7 +235,7 @@ function buildWorld() {
     // cheminée + cadeau géant sur le toit
     B.box(1.6, 3, 1.6, cx + 4.8, h + 3, cz - 5.5, 0x7a3a2e); B.box(1.9, .35, 1.9, cx + 4.8, h + 4.6, cz - 5.5, 0xf4f8ff);
     B.box(2.2, 1.8, 2.2, cx - 3.5, h + 2.9, cz - 4.2, 0xc8232c); B.box(2.3, 1.82, .5, cx - 3.5, h + 2.9, cz - 4.2, 0xffd76a); B.box(.5, 1.82, 2.3, cx - 3.5, h + 2.9, cz - 4.2, 0xffd76a); B.sph(.5, cx - 3.9, h + 4.1, cz - 4.2, 0xffd76a, .7); B.sph(.5, cx - 3.1, h + 4.1, cz - 4.2, 0xffd76a, .7);
-    const sign = signMesh('Atelier des lutins', 8, 1.3, { bg: '#1f5a34', fg: '#fff0b8', fs: 64, w: 640, h: 120 }); sign.position.set(cx, 4.75, cz + .5); sc.add(sign);
+    const sign = signMesh('Atelier des robots', 8, 1.3, { bg: '#0d3a44', fg: '#8afaff', stroke: '#06222a', fs: 62, w: 640, h: 120 }); sign.position.set(cx, 4.75, cz + .5); sc.add(sign);
     for (let i = 0; i < 20; i++)L.add(cx - 7 + i * .74, h - .2 + Math.sin(i / 19 * PI) * -.35, cz + .35, XMAS[i % XMAS.length]);
     for (let i = 0; i < 20; i++)L.add(cx - 7 + i * .74, 3.8 - Math.sin(i / 19 * PI) * .3, cz + .35, XMAS[(i + 2) % XMAS.length]);
     for (const s of [-1, 1]) { for (let i = 0; i < 8; i++)B.cyl(.15, .5, cx + s * 4, .3 + i * .5, cz + 1.6, i % 2 ? 0xffffff : 0xd9232d, true); B.sph(.32, cx + s * 4, 4.3, cz + 1.6, 0xd9232d); COLL.push({ x: cx + s * 4, z: cz + 1.6, r: .4 }); }
@@ -254,23 +254,23 @@ function buildWorld() {
     treeB(B, L, cx - 5.5, 0, cz + 3, 4, { decor: true, n: 10, bulbs: 22 }); COLL.push({ x: cx - 5.5, z: cz + 3, r: 1 });
     treeB(B, L, cx + 5.5, 0, cz + 3, 4, { decor: true, n: 10, bulbs: 22 }); COLL.push({ x: cx + 5.5, z: cz + 3, r: 1 });
   }
-  /* --- arche du circuit --- */
+  /* --- arche de la place de Noël (vert et blanc) --- */
   {
     const cx = 60, cz = CZ;
-    for (const s of [-1, 1]) { for (let i = 0; i < 16; i++)B.cyl(.55, .5, cx + s * 8, .25 + i * .5, cz, i % 2 ? 0xffffff : 0xd9232d, true); COLL.push({ x: cx + s * 8, z: cz, r: .8 }); B.sph(.7, cx + s * 8, 8.4, cz, 0xffd76a); }
-    B.box(17.4, 2.6, 1, cx, 9.4, cz, 0x1a1a22);
-    for (let i = 0; i < 34; i++)B.box(.5, .5, 1.02, cx - 8.5 + i * .5, 8.4 + ((i % 2)) * .5 + .25, cz, (i % 2) ? 0xffffff : 0x111111);
-    const sg = signMesh('CHRISTMAS RACE', 16, 2.2, { bg: '#c8232c', fg: '#fff3d6', fs: 78, w: 768, h: 106, stroke: '#6b0c12' }); sg.position.set(cx, 9.5, cz - .55); sg.rotation.y = PI; sc.add(sg);
+    for (const s of [-1, 1]) { for (let i = 0; i < 16; i++)B.cyl(.55, .5, cx + s * 8, .25 + i * .5, cz, i % 2 ? 0xffffff : 0x0a9a45, true); COLL.push({ x: cx + s * 8, z: cz, r: .8 }); B.sph(.7, cx + s * 8, 8.4, cz, 0xffd76a); }
+    B.box(17.4, 2.6, 1, cx, 9.4, cz, 0x0b3a22);
+    for (let i = 0; i < 34; i++)B.box(.5, .5, 1.02, cx - 8.5 + i * .5, 8.4 + ((i % 2)) * .5 + .25, cz, (i % 2) ? 0xffffff : 0x0a9a45);
+    const sg = signMesh('PLACE DE NOËL', 16, 2.2, { bg: '#0a9a45', fg: '#ffffff', fs: 82, w: 768, h: 106, stroke: '#054a22' }); sg.position.set(cx, 9.5, cz - .55); sg.rotation.y = PI; sc.add(sg);
     const sg2 = sg.clone(); sg2.position.z = cz + .55; sg2.rotation.y = 0; sc.add(sg2);
     for (let i = 0; i < 40; i++)L.add(cx - 8.2 + i * .42, 10.9 + Math.sin(i * .5) * .1, cz - .2, XMAS[i % XMAS.length]);
     for (let i = 0; i < 12; i++) { const t = i / 11; L.add(cx - 8, 8.2 - 0, cz - .2 + 0, 0xffffff); }
     // fanions
-    for (let i = 0; i < 14; i++) { B.put('cone6', cx - 7.5 + i * 1.15, 7.8, cz - .8, .28, .6, .28, [0xd9232d, 0x2f8f4e, 0xffd76a, 0x3f8ef0][i % 4], 0, PI, 0); }
-    // kart garé
-    B.box(2.2, .5, 1.3, cx + 5, .5, cz - 9, 0xd9232d); B.box(1.0, .5, 1.1, cx + 4.7, .95, cz - 9, 0xf4f8ff); for (const sx of [-.8, .8]) for (const sz of [-.65, .65]) B.cyl(.32, .25, cx + 5 + sx, .32, cz - 9 + sz, 0x1a1a1a);
-    COLL.push({ x: cx + 5, z: cz - 9, r: 1.2 });
-    // pneus peints le long de la piste
-    for (const sx of [-1, 1]) for (let zz = CZ - 13; zz <= CZ - 2; zz += 3.6) { for (let k = 0; k < 3; k++) B.cyl(.55, .4, cx + sx * 8.6, .2 + k * .4, zz, k % 2 ? 0xffffff : 0xd9232d, true); COLL.push({ x: cx + sx * 8.6, z: zz, r: .8 }); }
+    for (let i = 0; i < 14; i++) { B.put('cone6', cx - 7.5 + i * 1.15, 7.8, cz - .8, .28, .6, .28, [0x0a9a45, 0xffffff][i % 2], 0, PI, 0); }
+    // cadeaux empilés (emballés) au pied de l'arche
+    for (const [gx, gz, gs, gc] of [[5, -9, 1.5, 0xd9232d], [6.4, -9.6, 1.1, 0x0a9a45], [4.6, -10.2, 1.0, 0xffffff]]) { B.box(gs, gs * .85, gs, cx + gx, gs * .42, cz + gz, gc, .3); B.box(gs * 1.02, gs * .2, gs * 1.02, cx + gx, gs * .42, cz + gz, 0xffd76a, .3); B.sph(gs * .2, cx + gx, gs * .9, cz + gz, 0xffd76a, .7); }
+    COLL.push({ x: cx + 5.4, z: cz - 9.4, r: 1.6 });
+    // petits sapins illuminés le long de la place
+    for (const sx of [-1, 1]) for (let zz = CZ - 13; zz <= CZ - 2; zz += 3.6) { treeB(B, L, cx + sx * 8.8, 0, zz, 3.6, { decor: true, n: 8, bulbs: 14 }); COLL.push({ x: cx + sx * 8.8, z: zz, r: .9 }); }
   }
   /* --- pavillon du circuit : ferme le fond de la ruelle sud --- */
   {
@@ -279,18 +279,20 @@ function buildWorld() {
     const gt = canvasTex(640, 300, (x, W2, H2) => {
       const bg = x.createLinearGradient(0, 0, 0, H2); bg.addColorStop(0, '#3a3470'); bg.addColorStop(1, '#241f4f'); x.fillStyle = bg; x.fillRect(0, 0, W2, H2);
       x.fillStyle = 'rgba(255,255,255,.06)'; for (let y = 0; y < H2; y += 14) x.fillRect(0, y, W2, 2);
-      for (let i = 0; i < 32; i++) for (let j = 0; j < 2; j++) { x.fillStyle = (i + j) % 2 ? '#ffffff' : '#111111'; x.fillRect(i * 20, j * 20, 20, 20); }
+      for (let i = 0; i < 32; i++) for (let j = 0; j < 2; j++) { x.fillStyle = (i + j) % 2 ? '#ffffff' : '#0a9a45'; x.fillRect(i * 20, j * 20, 20, 20); }
       const c0 = 320, bw = 230, top = 66, rr = bw / 2;
       x.fillStyle = '#fff3d6'; x.beginPath(); x.moveTo(c0 - rr - 14, H2); x.lineTo(c0 - rr - 14, top + rr); x.arc(c0, top + rr, rr + 14, PI, 0); x.lineTo(c0 + rr + 14, H2); x.fill();
       const g = x.createLinearGradient(0, top, 0, H2); g.addColorStop(0, '#ffe9a0'); g.addColorStop(1, '#ff9a3c'); x.fillStyle = g;
       x.beginPath(); x.moveTo(c0 - rr, H2); x.lineTo(c0 - rr, top + rr); x.arc(c0, top + rr, rr, PI, 0); x.lineTo(c0 + rr, H2); x.fill();
-      x.fillStyle = '#4a4660'; x.beginPath(); x.moveTo(c0 - 16, top + rr + 14); x.lineTo(c0 + 16, top + rr + 14); x.lineTo(c0 + rr, H2); x.lineTo(c0 - rr, H2); x.fill();
-      x.fillStyle = '#ffffff'; x.fillRect(c0 - 2, top + rr + 24, 4, 10); x.fillRect(c0 - 3, top + rr + 52, 6, 16); x.fillRect(c0 - 4, top + rr + 92, 8, 26);
+      x.fillStyle = '#eef4ff'; x.fillRect(c0 - rr, H2 - 30, bw, 30);
+      for (let k = 0; k < 4; k++) { const yy = top + rr - 10 + k * 40, ww = 40 + k * 24; x.fillStyle = k % 2 ? '#1f7a3f' : '#0a9a45'; x.beginPath(); x.moveTo(c0, yy - 34); x.lineTo(c0 + ww, yy + 22); x.lineTo(c0 - ww, yy + 22); x.fill(); x.fillStyle = '#ffffff'; x.fillRect(c0 - ww * .7, yy + 16, ww * 1.4, 6); }
+      x.fillStyle = '#ffd76a'; x.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 7 : 16, an = -PI / 2 + i * PI / 5; x.lineTo(c0 + Math.cos(an) * r, top + rr - 54 + Math.sin(an) * r); } x.fill();
+      for (const [bx, by, bc] of [[-18, 20, '#d9232d'], [22, 56, '#ffffff'], [-34, 70, '#ffd76a'], [8, 100, '#d9232d'], [-8, 128, '#ffffff']]) { x.fillStyle = bc; x.beginPath(); x.arc(c0 + bx, top + rr + by - 30, 6, 0, TAU); x.fill(); }
       for (const wx of [78, 168, 472, 562]) drawWindow(x, wx, 190, rng(wx));
     });
     const front = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: gt, color: 0xd8def5 })); front.position.set(cx, h / 2, cz - .02); front.rotation.y = PI; sc.add(front);
     for (let i = 0; i < 31; i++) L.add(cx - 9.6 + i * .64, 8.1 - Math.sin(i / 30 * PI) * .35, cz - .5, XMAS[i % XMAS.length]);
-    const sg = signMesh('CIRCUIT DE NOËL', 8.6, 1.2, { bg: '#c8232c', fg: '#fff3d6', fs: 64, w: 640, h: 90, stroke: '#6b0c12' }); sg.position.set(cx, 7.1, cz - .6); sg.rotation.y = PI; sc.add(sg);
+    const sg = signMesh('DÉFI DES GOURMANDS', 9.6, 1.3, { bg: '#0a9a45', fg: '#ffffff', fs: 56, w: 640, h: 88, stroke: '#054a22' }); sg.position.set(cx, 7.1, cz - .6); sg.rotation.y = PI; sc.add(sg);
   }
   /* --- sapin géant et marché sur la place --- */
   treeB(B, L, 0, 0, 19, 12, { decor: true, n: 46, bulbs: 120 }); COLL.push({ x: 0, z: 19, r: 2.4 });

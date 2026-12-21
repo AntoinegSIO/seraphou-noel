@@ -129,8 +129,8 @@ function makeG3(opt) {
     b.box(4.2, .5, 2.6, 0, 1.25, 0, 0x7a4a22); b.box(4.0, .35, 2.5, 0, 1.65, 0, 0xf4ede0); b.box(3.0, .18, 2.6, .55, 1.9, .05, 0xc8323c); b.box(3.0, .08, 2.65, .55, 1.99, .05, 0xf4ede0, 0, 0, 0);
     b.box(.2, 2.2, 2.6, -2.05, 1.7, 0, 0x5a3418); b.box(.9, .3, .9, -1.55, 2.0, -.5, 0xffffff); b.box(.9, .3, .9, -1.55, 2.0, .6, 0xffffff);
     b.box(.06, .95, 2.6, -2.07, .5, 0, 0xb8323f); b.box(.06, .95, 2.6, 2.07, .5, 0, 0xb8323f);
-    hinge(g, 0, 1.0, 1.31, 'x', 1.4, (hb) => { hb.box(4.14, .95, .07, 0, -.48, 0, 0xb8323f); hb.box(4.14, .1, .09, 0, -.92, .01, 0xf4ede0); });
-  }, [4.3, 2.6, 2.7], M.bed, { act: 'bed' });
+    b.box(4.14, .95, .07, 0, .52, 1.31, 0xb8323f); b.box(4.14, .1, .09, 0, .09, 1.32, 0xf4ede0);
+  }, [4.3, 2.6, 2.7], M.bed);
   mk(3, 'teddy', -.5, 2.0, -.2, (b) => { b.sph(.38, 0, .38, 0, 0xb5733a); b.sph(.28, 0, .88, 0, 0xc5834a); for (const s of [-1, 1]) { b.sph(.11, s * .2, 1.12, 0, 0xb5733a); b.sph(.13, s * .36, .5, .1, 0xb5733a); b.sph(.05, s * .1, .92, .24, 0x111111); } b.sph(.09, 0, .82, .26, 0xe8c9a0); b.sph(.04, 0, .85, .33, 0x222222); b.put('cone6', 0, .62, .15, .22, .1, .08, 0xd9232d, 0, 0, PI / 2); }, [1.0, 1.4, .9], M.teddy);
   mk(3, 'ward', 1.6, 0, -1.8, (b, g) => {
     b.box(2.3, 3.7, .12, 0, 1.85, -.5, 0x3a2418); b.box(.12, 3.7, 1.1, -1.12, 1.85, 0, 0x6a4020); b.box(.12, 3.7, 1.1, 1.12, 1.85, 0, 0x6a4020); b.box(2.5, .2, 1.2, 0, 3.75, 0, 0x5a3418); b.box(2.3, .12, 1.1, 0, .06, 0, 0x5a3418);
@@ -141,9 +141,15 @@ function makeG3(opt) {
   win(3, -2.1, 3.1, 1.6, 1.3, 0);
   mk(3, 'curtain', -2.1, 3.1, ZB + .25, (b) => { for (const s of [-1, 1]) { b.box(.55, 1.9, .24, s * 1.05, 0, 0, 0xe8a0b8); b.box(.2, 1.8, .22, s * .85, 0, .05, 0xd890a8); } b.box(2.8, .1, .2, 0, .98, .05, 0x5a3418); }, [2.8, 2.0, .6], M.curtain);
   { const d = DECO[3]; d.put('cyl', 1.0, .02, -.3, 2.6, .03, 1.5, 0x5a86c0); }
-  const gift = mk(3, 'gift', GX, 0, -.8, (b, g) => { const gg = makeGift(0, .7, .65, .6, 1.0); g.add(gg); }, [1.4, 1.3, 1.2], [], { gift: true });
-  { const sh = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 2.4), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .4, depthWrite: false })); sh.rotation.x = -PI / 2; sh.position.set(-2.1, .03, -1.3); R[3].add(sh); }
-  { const GL = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffe9a0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 })); GL.scale.set(3.2, 3.2, 1); GL.position.set(0, .5, .6); gift.add(GL); wr.glow = GL; }
+  /* le cadeau : on n'en voit qu'un tout petit coin de papier qui dépasse sous le lit (aucun halo, aucune flèche) */
+  const gift = mk(3, 'gift', -3.15, 0, .2, (b, g) => {
+    const pm = new THREE.MeshToonMaterial({ map: wrapTex(1), gradientMap: toonGrad, side: THREE.DoubleSide }), rb = tm(0xffd76a);
+    const sh = new THREE.Shape(); sh.moveTo(-.2, 0); sh.lineTo(.26, 0); sh.lineTo(.08, .46); sh.lineTo(-.2, .3); sh.closePath();
+    const pc = new THREE.Mesh(new THREE.ShapeGeometry(sh), pm); pc.rotation.set(-.3, .12, 0); g.add(pc);
+    const rib = mesh(g, BOX(.07, .22, .012), rb, .06, .15, .035); rib.rotation.set(-.3, .12, .12);
+  }, [.9, .8, .8], [], { gift: true });
+  const fullGift = makeGift(1, .95, .85, .85, 1.1); fullGift.position.set(-3.0, 0, .55); fullGift.visible = false; R[3].add(fullGift);
+  { const GL = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffe9a0, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 })); GL.scale.set(3.2, 3.2, 1); GL.position.set(0, .5, .2); fullGift.add(GL); wr.glow = GL; }
   DECO.forEach((d, i) => R[i].add(d.build()));
   /* guirlandes lumineuses dans chaque pièce */
   for (let i = 0; i < 4; i++) { const l = new Lights(); l.line({ x: -4.4, y: 4.15, z: ZB + .3 }, { x: 4.4, y: 4.15, z: ZB + .3 }, 22, .4, XMAS); R[i].add(l.build(.4, { maxPx: 12 })); }
@@ -157,7 +163,7 @@ function makeG3(opt) {
     const mn = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xfff3c8, transparent: true, depthWrite: false })); mn.scale.set(9, 9, 1); mn.position.set(-14, 30, -30); scene.add(mn);
   }
   /* ---------- façade, toit à pignon et disposition (portrait : 4 étages, paysage : 2×2) ---------- */
-  const S = { running: false, won: false, t: 0, wrong: 0, seen: new Set(), hintLv: 0, land: null, focus: 0, idle: 0, gt: 6, tmp: '🌡️ ?', pranked: false };
+  const S = { running: false, won: false, t: 0, wrong: 0, empty: 0, seen: new Set(), hintLv: 0, land: null, focus: 0, idle: 0, gt: 6, pranked: false };
   let shell = null;
   function buildShell(land) {
     if (shell) { scene.remove(shell); shell.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
@@ -209,23 +215,21 @@ function makeG3(opt) {
   function pickAt(px, py) {
     ndc.set(px / G.W * 2 - 1, -(py / G.H) * 2 + 1); ray.setFromCamera(ndc, cam);
     const hits = ray.intersectObjects(items.map(g => g.userData.it.hb), false); let best = null;
-    if (hits.length && hits.some(h => !(h.object.parent.userData.it.gift && !S.revealed))) { for (const h of hits) { const g = h.object.parent; if (g.userData.it.gift && !S.revealed) continue; if (!best || g.userData.it.vol < best.userData.it.vol) best = g; } return best; }
-    let bd = 48; for (const g of items) { if (g.userData.it.gift && !S.revealed) continue; g.userData.it.hb.getWorldPosition(v3); v3.project(cam); const d = Math.hypot((v3.x * .5 + .5) * G.W - px, (-v3.y * .5 + .5) * G.H - py); if (d < bd) { bd = d; best = g; } } return best;
+    if (hits.length) { for (const h of hits) { const g = h.object.parent; if (!best || g.userData.it.vol < best.userData.it.vol) best = g; } return best; }
+    let bd = 34; for (const g of items) { g.userData.it.hb.getWorldPosition(v3); v3.project(cam); const d = Math.hypot((v3.x * .5 + .5) * G.W - px, (-v3.y * .5 + .5) * G.H - py); if (d < bd) { bd = d; best = g; } } return best;
   }
-  const TEMPS = [[1.6, '🌋 Brûlant !'], [3.6, '🔥 Chaud !'], [5.2, '🙂 Tiède'], [7.6, '❄️ Froid'], [99, '🥶 Glacial']];
-  function temp(it) { const dr = Math.abs(it.room - GR), d = dr ? dr * 3.2 + Math.abs(it.x - GX) * .3 : Math.abs(it.x - GX) * .8; S.tmp = TEMPS.find(t => d < t[0])[1]; }
-  const TEASE = ['Alors, on cherche ? 😏', 'Tu brûles… ou pas ! 🔥', 'Je te regarde chercher, c\'est trop mignon.', 'Tu as regardé sous le canapé ? 😇', 'Un indice ? Non, trop facile !', 'Moi, je sais où il est… 🤐'];
+  const TEASE = ['Alors, on cherche ? 😏', 'Je te regarde chercher, c\'est trop mignon.', 'Tu as regardé sous le canapé ? 😇', 'Un indice ? Non, trop facile !', 'Moi ? Je ne sais pas du tout où il est ! 😇', 'Je ne dirai rien… même sous la torture de chatouilles ! 🤐', 'Regarde bien, les détails comptent ! 🧐'];
+  const EMPTY = ['Rien ici… juste de l\'air ! 🌬️', 'Hmm, ça ne ressemble pas à un cadeau, ça. 🤔', 'Même la poussière a l\'air innocente… 🧹', 'Tu tapes dans le vide, Seraphou ! 😄'];
   function say(w, t, ms) { Say.say(w, t, w === 'me' ? sera.root : girl.root, ms || 2800, 2.5); }
-  const HINTS = ['Regarde le thermomètre en haut : plus c\'est chaud, plus tu es proche ! 🌡️', 'Les cadeaux aiment les étages… grimpe un peu ! 🪜', 'Je crois que ça sent la chambre par là… 🛏️', 'Regarde SOUS le lit ! Je ne dis rien de plus 😏'];
-  function hint() { const t = HINTS[Math.min(S.hintLv, 3)]; S.hintLv++; say('girl', t, 3600); girl.setExpr('smug', 2); S.idle = 0; }
+  const HINTS = ['Observe bien les petits détails du décor… 🧐', 'Un bout de papier cadeau, ça se remarque quand on regarde de près ! 👀', 'Moi ? Je ne sais rien du tout, hein ! 😇', 'Prends ton temps et fouille chaque pièce, de haut en bas ! 🏠'];
+  function hint() { const t = HINTS[S.hintLv % HINTS.length]; S.hintLv++; say('girl', t, 3600); girl.setExpr('smug', 2); S.idle = 0; }
   function interact(g) {
     const it = g.userData.it; it.wig = .6; S.seen.add(it.name); S.idle = 0; sera.face(Math.atan2((it.x + R[it.room].position.x - sM.pos.x) * .5, 1), 1, 1);
     if (it.gift) { found(g); return; }
-    Aud.sfx('pop'); S.wrong++; temp(it); if (it.hing.length) { it.hing.forEach(h => h.tgt = h.to); it.openT = it.name === 'bed' ? 0 : 2.8; }
-    if (it.name === 'bed' && !S.revealed) { S.revealed = true; Aud.sfx('star'); say('me', 'Attends… il y a quelque chose SOUS le lit ?! 👀', 3000); sera.setExpr('open', 1.6); setTimeout(() => say('girl', 'Oups… 🙈', 1800), 900); return; }
+    Aud.sfx('pop'); S.wrong++; if (it.hing.length) { it.hing.forEach(h => h.tgt = h.to); it.openT = 2.8; }
     if (it.name === 'ward' && !S.pranked) { prank(g); return; }
     say('me', pick(it.msgs), 2900); sera.setExpr(Math.random() < .5 ? 'wink' : 'smug', 1.2);
-    if (S.wrong % 5 === 0) hint();
+    if (S.wrong % 6 === 0) hint();
   }
   function prank(g) {
     S.pranked = true; const it = g.userData.it, wx = R[3].position.x + 1.6; S.prank = 1.2; gM.mv = null; gM.arrive = null; gM.pos.set(wx, R[3].position.y, R[3].position.z - .9); girl.root.position.copy(gM.pos); girl.face(0, 1, 1);
@@ -233,11 +237,11 @@ function makeG3(opt) {
   }
   function snowball() { S.ball = { t: 0, from: gM.pos.clone().add(new THREE.Vector3(0, 1.9, 0)) }; say('girl', 'Prends ça ! ❄️', 1400); girl.setExpr('smug', 1.4); }
   function found(g) {
-    if (S.won) return; S.won = true; S.running = false; Aud.sfx('win'); sera.pose = 'cheer'; sera.setExpr('big', 9); girl.pose = 'cheer'; girl.setExpr('big', 9); S.foundAt = G.time; S.giftObj = g;
+    if (S.won) return; S.won = true; S.running = false; Aud.sfx('win'); sera.pose = 'cheer'; sera.setExpr('big', 9); girl.pose = 'cheer'; girl.setExpr('big', 9); S.foundAt = G.time; g.visible = false; fullGift.visible = true; S.giftObj = fullGift;
     say('me', 'LE VOILÀ ! 🎁', 2400); go(gM, 3, 1.4); gM.arrive = () => say('girl', 'Tu as l\'œil ! Bravo ! 👏', 2400); setTimeout(() => resolve('win'), 500);
   }
   function tapAt(p) {
-    if (!S.running) return; const g = pickAt(p.x, p.y); if (!g) return; const it = g.userData.it; S.idle = 0;
+    if (!S.running) return; const g = pickAt(p.x, p.y); if (!g) { S.empty++; if (S.empty % 3 === 0) say('me', pick(EMPTY), 2200); return; } const it = g.userData.it; S.idle = 0;
     let tx = it.x + (sM.x <= it.x ? -1.5 : 1.5); if (tx < -4 || tx > 4) tx = it.x + (tx < -4 ? 1.5 : -1.5); tx = clamp(tx, -4, 4);
     go(sM, it.room, tx); sM.arrive = () => interact(g);
   }
@@ -248,7 +252,7 @@ function makeG3(opt) {
   }
   const camLook = new THREE.Vector3();
   const api = {
-    obj: 'Touche les objets pour trouver le cadeau !',
+    obj: 'Un cadeau est caché : observe bien, puis touche !',
     mode: {
       scene, cam, resize, handler: { down() { }, move() { }, up(p, tap) { if (tap) tapAt(p); } },
       update(dt) {
@@ -262,15 +266,15 @@ function makeG3(opt) {
         }
         fires.forEach(f => f.material.opacity = .65 + Math.sin(S.t * 13) * .12 + Math.sin(S.t * 7.3) * .1);
         if (S.won && S.giftObj) { const k = clamp((G.time - S.foundAt) / 1.2, 0, 1); S.giftObj.position.y = k * 1.5 + Math.sin(S.t * 5) * .08 * k; S.giftObj.rotation.y += dt * 3; wr.glow.material.opacity = .9 * k; S.focus = damp(S.focus, 1, 2.5, dt); }
-        else wr.glow.material.opacity = S.hintLv >= 4 ? .35 + .25 * Math.sin(S.t * 4) : 0;
+        
         // caméra : la maison entière, qui se rapproche du cadeau quand on le trouve
-        const f = S.focus; gift.getWorldPosition(v3); const d = S.dist * (1 - (S.land ? .38 : .5) * f), cx = lerp(0, v3.x, f), cy = lerp(S.cy, v3.y + .6, f);
+        const f = S.focus; (S.giftObj || gift).getWorldPosition(v3); const d = S.dist * (1 - (S.land ? .38 : .5) * f), cx = lerp(0, v3.x, f), cy = lerp(S.cy, v3.y + .6, f);
         cam.position.set(cx, cy + d * .1, d); cam.lookAt(cx, cy, 0);
         updateSnow(snowF, dt, new THREE.Vector3(cx, -1, 3), S.t);
-        if (S.running) miniHud({ a: '🔎 ' + S.seen.size, b: S.tmp });
+        if (S.running) miniHud({ a: '🔎 ' + S.seen.size });
       }
     },
-    begin() { S.running = true; say('girl', 'Un cadeau s\'est glissé quelque part dans la maison… à toi de le trouver ! 🎁', 3800); },
+    begin() { S.running = true; say('girl', 'Un cadeau s\'est caché quelque part dans la maison… ouvre l\'œil ! 👀', 3800); },
     done, dispose() { Say.clear(); resetMiniHud(); }
   };
   resize(); api.win = () => { if (!S.won) found(gift); }; api.S = S; api.P = P; api.sera = sera; api.girl = girl; api.cam = cam; api.items = items; api.tap = tapAt; api.pickAt = pickAt; api.interact = interact; api.R = R; api.sM = sM; api.gM = gM;

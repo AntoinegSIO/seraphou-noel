@@ -23,119 +23,168 @@ function angryEyes(g, y, z, s, angry) {
   if (angry) mesh(g, BOX(.2 * s, .04 * s, .03 * s), BLACK, 0, y - .2 * s, z + .02);
 }
 function stripeTex(c1, c2, n) { return canvasTex(64, 16, (x, w, h) => { x.fillStyle = c1; x.fillRect(0, 0, w, h); x.fillStyle = c2; for (let i = 0; i < n; i += 2) x.fillRect(i * w / n, 0, w / n, h); }, { repeat: true }); }
-function foodMesh(kind) {
-  const g = new THREE.Group();
-  switch (kind) {
-    case 'donut': { mesh(g, new THREE.TorusGeometry(.3, .16, 10, 18), tm(0xd9954a)); mesh(g, new THREE.TorusGeometry(.3, .125, 8, 18), tm(0xff6fae), 0, 0, .06); const sc = [0xffffff, 0xffe27a, 0x7be07b, 0x5ab4ff]; for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + .3; mesh(g, BOX(.1, .03, .03), tm(sc[i % 4]), Math.cos(a) * .3, Math.sin(a) * .3, .19).rotation.z = a + 1; } break; }
-    case 'cupcake': { mesh(g, CYL(.34, .24, .34, 10), tm(0xe9a84a), 0, -.18, 0); mesh(g, SPH(.36, 12, 8), tm(0xff8fbf), 0, .08, 0, 1, .75, 1); mesh(g, SPH(.24, 10, 8), tm(0xffb0d2), 0, .3, 0, 1, .8, 1); mesh(g, SPH(.09, 8, 6), tm(0xd9232d), 0, .5, 0); break; }
-    case 'cookie': { mesh(g, CYL(.42, .42, .13, 14), tm(0xcf9150), 0, 0, 0).rotation.x = PI / 2; for (const c of [[-.15, .14], [.16, .1], [0, -.18], [-.22, -.1], [.2, -.2], [.02, .27]]) mesh(g, SPH(.07, 6, 5), tm(0x4a2a18), c[0], c[1], .08, 1, 1, .5); break; }
-    case 'cheese': { mesh(g, CYL(.42, .42, .36, 14), tm(0xf3b21a), 0, 0, 0).rotation.x = PI / 2; mesh(g, new THREE.TorusGeometry(.42, .05, 6, 16), tm(0xd9232d), 0, 0, .18); mesh(g, new THREE.TorusGeometry(.42, .05, 6, 16), tm(0xd9232d), 0, 0, -.18); for (const c of [[-.12, .1], [.14, -.12], [.1, .2]]) mesh(g, SPH(.06, 6, 5), tm(0xc98a10), c[0], c[1], .19, 1, 1, .3); break; }
-    case 'ginger': { const b = tm(0xb5642a), w = tm(0xffffff); mesh(g, SPH(.2, 10, 8), b, 0, .36, 0); mesh(g, BOX(.34, .42, .13), b, 0, -.02, 0); mesh(g, BOX(.5, .13, .13), b, 0, .1, 0); mesh(g, BOX(.13, .32, .13), b, -.1, -.34, 0); mesh(g, BOX(.13, .32, .13), b, .1, -.34, 0); for (const y of [.06, -.1]) mesh(g, SPH(.04, 6, 5), w, 0, y, .08); for (const x of [-.07, .07]) mesh(g, SPH(.025, 6, 5), BLACK, x, .4, .18); mesh(g, new THREE.TorusGeometry(.07, .012, 4, 10, PI), BLACK, 0, .34, .18).rotation.z = PI; break; }
-    case 'cane': { class Hook extends THREE.Curve { getPoint(t, o) { o = o || new THREE.Vector3(); if (t < .6) return o.set(0, -.5 + t / .6 * .75, 0); const a = (t - .6) / .4 * PI; return o.set(-.22 + .22 * Math.cos(a), .25 + .22 * Math.sin(a), 0); } } const tex = stripeTex('#ffffff', '#d9232d', 12); tex.repeat.set(5, 1); mesh(g, new THREE.TubeGeometry(new Hook(), 24, .075, 7), new THREE.MeshToonMaterial({ map: tex, gradientMap: toonGrad }), 0, 0, 0); g.rotation.z = .25; const w = new THREE.Group(); w.add(g); return w; }
-    case 'waffle': { const tex = cg('waffleTex', () => canvasTex(64, 64, (x, w, h) => { x.fillStyle = '#d99a4a'; x.fillRect(0, 0, w, h); x.strokeStyle = '#a8651f'; x.lineWidth = 3; for (let i = 0; i <= 64; i += 12) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 64); x.stroke(); x.beginPath(); x.moveTo(0, i); x.lineTo(64, i); x.stroke(); } })); const side = tm(0xb87a30), top = new THREE.MeshToonMaterial({ map: tex, gradientMap: toonGrad }); const m = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, .1, 16), [side, top, top]); m.rotation.x = PI / 2; g.add(m); mesh(g, SPH(.09, 6, 5), tm(0xffd76a), 0, 0, .07, 1, 1, .3); break; }
-    case 'choco': { const tex = cg('chocoTex', () => canvasTex(64, 64, (x, w, h) => { x.fillStyle = '#5a2e18'; x.fillRect(0, 0, w, h); x.strokeStyle = '#3a1a0c'; x.lineWidth = 4; for (let i = 0; i <= 64; i += 21) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 64); x.stroke(); x.beginPath(); x.moveTo(0, i); x.lineTo(64, i); x.stroke(); } })); const m = new THREE.Mesh(new THREE.BoxGeometry(.6, .8, .14), [tm(0x3a1a0c), tm(0x3a1a0c), tm(0x3a1a0c), tm(0x3a1a0c), new THREE.MeshToonMaterial({ map: tex, gradientMap: toonGrad }), tm(0x3a1a0c)]); g.add(m); mesh(g, BOX(.64, .26, .16), tm(0xc8232c), 0, -.28, 0); break; }
-    case 'lolly': { mesh(g, CYL(.035, .035, .6, 6), tm(0xffffff), 0, -.3, 0); const tex = stripeTex('#ff4d8d', '#ffe27a', 10); const m = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, .08, 16), [tm(0xff4d8d), new THREE.MeshToonMaterial({ map: cg('lollyTex', () => canvasTex(64, 64, (x, w, h) => { x.fillStyle = '#ff4d8d'; x.fillRect(0, 0, w, h); x.strokeStyle = '#fff'; x.lineWidth = 8; x.beginPath(); for (let a = 0; a < 18; a += .2) { x.lineTo(32 + Math.cos(a) * a * 1.7, 32 + Math.sin(a) * a * 1.7); } x.stroke(); })), gradientMap: toonGrad }), tm(0xff4d8d)]); m.rotation.x = PI / 2; m.position.y = .15; g.add(m); break; }
-    /* mauvais */
-    case 'sock': { mesh(g, CYL(.17, .2, .6, 10), tm(0x8f9a8a), 0, .15, 0); mesh(g, SPH(.26, 10, 8), tm(0x8f9a8a), .1, -.2, 0, 1.2, .8, 1); mesh(g, BOX(.36, .08, .3), tm(0x6a7a68), 0, .42, 0); angryEyes(g, .12, .2, .9, true); for (const p of [[.1, .25, .17], [-.1, .05, .18]]) mesh(g, SPH(.04, 5, 4), tm(0x4a5a48), p[0], p[1], p[2]); break; }
-    case 'rock': { mesh(g, new THREE.DodecahedronGeometry(.42, 0), tm(0x7c8088), 0, 0, 0); mesh(g, new THREE.DodecahedronGeometry(.18, 0), tm(0x686c74), .22, .2, .22); angryEyes(g, .06, .36, .85, true); break; }
-    case 'sprout': { mesh(g, SPH(.4, 12, 10), tm(0x6dae3a)); for (let i = 0; i < 3; i++) mesh(g, new THREE.TorusGeometry(.38, .018, 4, 16), tm(0x4a8a2a), 0, 0, 0).rotation.set(i * 1.0, i * .6, 0); mesh(g, SPH(.06, 6, 5), tm(0xc9d86a), 0, .4, 0); angryEyes(g, .06, .35, .9, true); break; }
-    case 'boot': { mesh(g, CYL(.2, .24, .6, 10), tm(0xe8c21c), 0, .2, 0); mesh(g, BOX(.46, .22, .78), tm(0xe8c21c), 0, -.2, .15); mesh(g, BOX(.5, .06, .82), tm(0x3a3a3a), 0, -.33, .15); angryEyes(g, .15, .22, .85, true); break; }
-    case 'soap': { mesh(g, BOX(.74, .46, .32), tm(0x7fd1e8)); mesh(g, SPH(.1, 6, 5), tm(0xe8f8ff), .3, .3, .15); mesh(g, SPH(.07, 6, 5), tm(0xe8f8ff), -.32, .28, .1); angryEyes(g, .02, .17, .9, true); break; }
-  }
-  return g;
-}
-const G1_GOOD = ['donut', 'cupcake', 'cookie', 'cheese', 'ginger', 'cane', 'waffle', 'choco', 'lolly'], G1_BAD = ['sock', 'rock', 'sprout', 'boot', 'soap'];
 
+/* =====================================================================
+   Épreuve 1 : Le mémoire de Noël — retrouver toutes les paires de cartes
+   Pièce d'une maison hollandaise décorée, table au milieu, cartes face cachée.
+   ===================================================================== */
+const MEM_SYMS = ['🎄', '⛄', '🎁', '❄️', '🦌', '🔔', '⭐', '🍪', '🕯️', '🎅'];
+const MEM_COL = ['#2f8f4e', '#3f8ef0', '#d9232d', '#3f8ef0', '#8a5a2a', '#e0a21a', '#e0a21a', '#b5702a', '#e0a21a', '#d9232d'];
+function memFaceTex(i) {
+  return cg('mf' + i, () => canvasTex(256, 352, (x, w, h) => {
+    x.fillStyle = '#fffaf0'; rr(x, 0, 0, w, h, 26); x.fill();
+    x.lineWidth = 12; x.strokeStyle = MEM_COL[i]; rr(x, 12, 12, w - 24, h - 24, 20); x.stroke();
+    const g = x.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, 118); g.addColorStop(0, 'rgba(255,214,120,.55)'); g.addColorStop(1, 'rgba(255,214,120,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    x.fillStyle = MEM_COL[i]; for (const [a, b] of [[44, 44], [w - 44, 44], [44, h - 44], [w - 44, h - 44]]) { x.beginPath(); x.arc(a, b, 8, 0, TAU); x.fill(); }
+    x.font = '150px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(MEM_SYMS[i], w / 2, h / 2 + 8);
+  }));
+}
+function memBackTex() {
+  return cg('mb', () => canvasTex(256, 352, (x, w, h) => {
+    x.fillStyle = '#b3202a'; rr(x, 0, 0, w, h, 26); x.fill();
+    x.strokeStyle = '#ffd76a'; x.lineWidth = 8; rr(x, 14, 14, w - 28, h - 28, 18); x.stroke();
+    x.strokeStyle = 'rgba(255,215,106,.5)'; x.lineWidth = 3; rr(x, 28, 28, w - 56, h - 56, 12); x.stroke();
+    x.fillStyle = 'rgba(255,255,255,.13)'; for (let i = 0; i < 5; i++) for (let j = 0; j < 7; j++) { const cx = 48 + i * 40, cy = 56 + j * 40; x.beginPath(); x.moveTo(cx, cy - 12); x.lineTo(cx + 12, cy); x.lineTo(cx, cy + 12); x.lineTo(cx - 12, cy); x.fill(); }
+    x.strokeStyle = '#ffd76a'; x.lineWidth = 7; x.lineCap = 'round';
+    for (let k = 0; k < 6; k++) { const a = k * PI / 3; x.beginPath(); x.moveTo(w / 2, h / 2); x.lineTo(w / 2 + Math.cos(a) * 54, h / 2 + Math.sin(a) * 54); x.stroke(); for (const s of [-1, 1]) { x.beginPath(); x.moveTo(w / 2 + Math.cos(a) * 32, h / 2 + Math.sin(a) * 32); x.lineTo(w / 2 + Math.cos(a + s * .55) * 48, h / 2 + Math.sin(a + s * .55) * 48); x.stroke(); } }
+    x.fillStyle = '#ffd76a'; x.beginPath(); x.arc(w / 2, h / 2, 10, 0, TAU); x.fill();
+  }));
+}
+function canalViewTex() {
+  return cg('canal', () => canvasTex(256, 160, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#1a2250'); g.addColorStop(1, '#4a4a8a'); x.fillStyle = g; x.fillRect(0, 0, w, h); const cols = ['#c9794a', '#6a7fb0', '#d7b25a', '#b05a5a']; for (let i = 0; i < 7; i++) { const bx = i * 38 - 6; x.fillStyle = cols[i % 4]; x.fillRect(bx, 62 + (i % 3) * 8, 34, 96); x.beginPath(); x.moveTo(bx - 2, 62 + (i % 3) * 8); x.lineTo(bx + 17, 40 + (i % 3) * 8); x.lineTo(bx + 36, 62 + (i % 3) * 8); x.fill(); x.fillStyle = '#f4f8ff'; x.fillRect(bx - 2, 58 + (i % 3) * 8, 38, 5); x.fillStyle = '#ffe9a0'; for (let k = 0; k < 6; k++) x.fillRect(bx + 6 + (k % 2) * 14, 76 + (i % 3) * 8 + Math.floor(k / 2) * 20, 8, 11); } x.fillStyle = '#fff'; for (let i = 0; i < 40; i++) x.fillRect(Math.random() * w, Math.random() * h, 2, 2); }));
+}
 function makeG1(opt) {
-  opt = opt || {}; const TARGET = opt.easy ? 12 : 15, TIME = opt.easy ? 58 : 46;
-  const { scene, cam } = miniBase({ bg: [[0, '#3b2314'], [1, '#8a5a34']], light: { hi: 1.2, sky: 0xfff0d8, ground: 0x8a6a48, sun: 0xfff2d8, sunI: .55 } });
-  const room = new THREE.Group(); scene.add(room);
-  /* décor boutique */
-  const wall = new THREE.Mesh(new THREE.PlaneGeometry(90, 40), new THREE.MeshLambertMaterial({ map: canvasTex(128, 128, (x, w, h) => { x.fillStyle = '#f3dfc0'; x.fillRect(0, 0, w, h); x.fillStyle = '#e8c9a0'; for (let i = 0; i < 8; i++) x.fillRect(i * 16, 0, 8, h); x.fillStyle = '#c8232c'; x.fillRect(0, 0, w, 5); }, { repeat: true }) })); wall.material.map.repeat.set(24, 3); wall.position.set(0, 18, -4.2); room.add(wall);
-  const flr = new THREE.Mesh(new THREE.PlaneGeometry(90, 30), new THREE.MeshLambertMaterial({ map: canvasTex(128, 128, (x, w, h) => { x.fillStyle = '#8a5a30'; x.fillRect(0, 0, w, h); x.strokeStyle = '#5a3818'; x.lineWidth = 3; for (let i = 0; i <= 128; i += 32) { x.beginPath(); x.moveTo(0, i); x.lineTo(w, i); x.stroke(); } }, { repeat: true }) })); flr.material.map.repeat.set(30, 8); flr.rotation.x = -PI / 2; flr.position.set(0, 0, 5); room.add(flr);
-  const B = new THREE.Group(); room.add(B); const bb = new Batch(), LL = new Lights();
-  const jarCols = [0xd9232d, 0xffd76a, 0x58c870, 0xf06bb0, 0x5ab4ff, 0xff9a3a, 0xffffff];
-  [[4.3, 0]].forEach(([y, off]) => { bb.box(26, .22, 1.4, 0, y, -3.4, 0x6a3c1a); for (let k = -9; k <= 9; k++) { const c = jarCols[(k + 9 + off) % jarCols.length], h = .75 + ((k + 9) % 3) * .22; bb.cyl(.42, h, k * 1.12, y + .11 + h / 2, -3.4, c, false); bb.cyl(.28, .15, k * 1.12, y + .11 + h + .07, -3.4, 0xffd76a, false); } });
-  bb.box(34, 1.7, 1.4, 0, .85, -2.4, 0x7a4a24); bb.box(35, .22, 1.7, 0, 1.78, -2.4, 0xf4ede0);
-  for (const x of [-5.6, -1.9, 1.9, 5.6, -9.4, 9.4]) { bb.cyl(.85, .18, x, 1.95, -2.4, 0xf4ede0, false); bb.sph(.75, x, 2.3, -2.4, x % 2 ? 0xffd0e0 : 0xfff0c0, .8); bb.sph(.12, x, 2.9, -2.4, 0xd9232d); }
-  for (let i = 0; i < 16; i++) LL.add(-15 + i * 2, 13.85 + Math.sin(i * 1.7) * .25, -3.8, XMAS[i % 6]);
-  for (let x = -17; x < 17; x += 2.9) bb.box(2.9, .5, .3, x + 1.45, 14.35, -3.9, (Math.round(x / 2.9) % 2) ? 0xc8232c : 0xffffff);
-  const winM = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 4.7), new THREE.MeshBasicMaterial({ map: canvasTex(256, 158, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#1a2250'); g.addColorStop(1, '#4a4a8a'); x.fillStyle = g; x.fillRect(0, 0, w, h); const cols = ['#c9794a', '#6a7fb0', '#d7b25a', '#b05a5a']; for (let i = 0; i < 7; i++) { const bx = i * 38 - 6; x.fillStyle = cols[i % 4]; x.fillRect(bx, 62 + (i % 3) * 8, 34, 96); x.beginPath(); x.moveTo(bx - 2, 62 + (i % 3) * 8); x.lineTo(bx + 17, 40 + (i % 3) * 8); x.lineTo(bx + 36, 62 + (i % 3) * 8); x.fill(); x.fillStyle = '#ffe9a0'; for (let k = 0; k < 6; k++)x.fillRect(bx + 6 + (k % 2) * 14, 76 + (i % 3) * 8 + Math.floor(k / 2) * 20, 8, 11); } x.fillStyle = '#fff'; for (let i = 0; i < 40; i++)x.fillRect(Math.random() * w, Math.random() * h, 2, 2); }) })); winM.position.set(0, 8.6, -4.1); room.add(winM);
-  bb.box(8, .3, .5, 0, 6.1, -4, 0x6a3c1a); bb.box(8, .3, .5, 0, 11.1, -4, 0x6a3c1a); bb.box(.3, 5.2, .5, -3.95, 8.6, -4, 0x6a3c1a); bb.box(.3, 5.2, .5, 3.95, 8.6, -4, 0x6a3c1a); bb.box(.2, 5.0, .4, 0, 8.6, -4, 0x6a3c1a);
-  /* guirlande de sapin sur la fenêtre + nœud rouge + tapis */
-  for (let i = 0; i <= 18; i++) { const t = i / 18, x = -4.3 + t * 8.6, y = 11.5 - Math.sin(t * PI) * .6; bb.sph(.36, x, y, -3.75, i % 2 ? 0x1f7a3f : 0x2b8a4c, .8); if (i % 3 === 1) bb.sph(.16, x, y - .26, -3.45, [0xd9232d, 0xffd76a, 0x5ab4ff][((i / 3) | 0) % 3]); LL.add(x, y + .14, -3.4, XMAS[i % 6]); }
-  bb.sph(.34, -.32, 10.95, -3.4, 0xd9232d, .8); bb.sph(.34, .32, 10.95, -3.4, 0xd9232d, .8); bb.sph(.2, 0, 10.95, -3.3, 0xb01a22);
-  const rug = new THREE.Mesh(new THREE.CircleGeometry(5.2, 40), new THREE.MeshLambertMaterial({ map: canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#b3202a'; x.fillRect(0, 0, w, h); const rings = [['#f6ead0', .86], ['#2f8f4e', .74], ['#f6ead0', .62], ['#b3202a', .5]]; for (const r of rings) { x.fillStyle = r[0]; x.beginPath(); x.arc(128, 128, 128 * r[1], 0, TAU); x.fill(); } x.fillStyle = '#f6ead0'; for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; x.beginPath(); x.arc(128 + Math.cos(a) * 40, 128 + Math.sin(a) * 40, 7, 0, TAU); x.fill(); } }) }));
-  rug.rotation.x = -PI / 2; rug.scale.set(1, .42, 1); rug.position.set(0, .03, .9); room.add(rug);
-  B.add(bb.build()); B.add(LL.build(.6, { maxPx: 22 }));
-  const neon = signMesh('Boutique gourmande', 6.5, 1.15, { w: 512, h: 90, fs: 52, fg: '#fff3d6', stroke: '#8f1219', bg: 'rgba(120,20,30,.92)', border: '#ffd76a', r: 26 }); neon.position.set(0, 12.55, -3.7); room.add(neon);
-  /* héros */
-  const sera = makeSera(); sera.root.position.set(0, 0, 0); scene.add(sera.root); sera.pose = 'up'; sera.setExpr('happy');
-  const panier = new THREE.Group(); scene.add(panier); const wick = tm(0xb8803c);
-  mesh(panier, CYL(1.0, .72, .62, 16), wick, 0, 0, 0); mesh(panier, new THREE.TorusGeometry(1.0, .09, 6, 20), tm(0x8a5a24), 0, .31, 0).rotation.x = PI / 2; for (let i = 0; i < 3; i++) mesh(panier, new THREE.TorusGeometry(.9 - i * .04, .035, 5, 20), tm(0x8a5a24), 0, -.18 + i * .18, 0).rotation.x = PI / 2;
-  const cloth = mesh(panier, new THREE.CylinderGeometry(.96, .96, .04, 16), tm(0xc8232c), 0, .28, 0);
-  const PAN_Y = 3.1;
-  /* la copine */
-  const girl = makeGirl(); scene.add(girl.root); girl.pose = 'swing';
-  /* caméra */
-  let fit = { dist: 20, hh: 9 }, hwAt = 4.2, fieldHalf = 3.4;
-  function resize() { cam.aspect = G.W / G.H; fit = fitFront(cam, 3.7, 15.2, 52); cam.position.set(0, fit.hh - 1.4, fit.dist); cam.lookAt(0, fit.hh - 1.4, 0); hwAt = Math.tan(cam.fov * PI / 360) * cam.aspect * fit.dist; fieldHalf = Math.min(hwAt - .9, 7.5); girl.root.position.x = girl.side * Math.min(hwAt - .9, 8.5); }
-  girl.side = 1;
-  /* état */
-  const S = { running: false, won: false, over: false, t: 0, timeLeft: TIME, count: 0, tx: 0, bx: 0, spawn: 1.0, gcd: 7, items: [], shake: 0, ball: 0 };
-  let resolve; const done = new Promise(r => resolve = r);
-  function topY() { return fit.hh * 2 - 1.4 + 1.2; }
-  function spawn(kind, x, y, vx, vy) { const g = foodMesh(kind); g.userData = { kind, bad: G1_BAD.includes(kind), x, y, vx: vx || 0, vy: vy || rnd(5.2, 7.2) + S.t * .03, rot: rnd(-2, 2), z: .3, prev: y }; g.position.set(x, y, .3); g.scale.setScalar(1.05); scene.add(g); S.items.push(g); return g; }
-  function onCatch(g) {
-    const u = g.userData, p = worldToScreen(g.position, cam);
-    if (u.bad) { S.count = Math.max(0, S.count - 1); sera.setExpr('bad', .9); Aud.sfx('bad'); flashRed(); floatText('−1', p.x, p.y, true); S.shake = .4; }
-    else { S.count++; sera.setExpr(S.count % 3 ? 'big' : 'happy', .6); Aud.sfx('good'); floatText('+1', p.x, p.y); panier.userData.pop = .25; if (S.count >= TARGET) win(); }
-    scene.remove(g); S.items.splice(S.items.indexOf(g), 1);
+  opt = opt || {}; const NP = MEM_SYMS.length, N = NP * 2, CW = 1.55, CH = 2.1, GX = .28, GZ = .3, TY = 2.3;
+  const { scene, cam } = miniBase({ bg: [[0, '#1b3a34'], [1, '#6a4a34']], light: { hi: 1.15, sky: 0xfff0d8, ground: 0x8a6a48, sun: 0xfff2d8, sunI: .6, sx: 5, sy: 40, sz: 22 } });
+  const room = new THREE.Group(); room.position.z = -3; scene.add(room);
+  /* --- pièce : parquet, tapisserie, fenêtre, sapin, cadeaux --- */
+  const flr = new THREE.Mesh(new THREE.PlaneGeometry(90, 50), new THREE.MeshLambertMaterial({ map: canvasTex(128, 128, (x, w, h) => { x.fillStyle = '#a8703c'; x.fillRect(0, 0, w, h); x.strokeStyle = '#6e4220'; x.lineWidth = 3; for (let i = 0; i <= 128; i += 32) { x.beginPath(); x.moveTo(0, i); x.lineTo(w, i); x.stroke(); for (let k = 0; k < 2; k++) { const px = ((i / 32) % 2 ? 36 : 92) + k * 64; x.beginPath(); x.moveTo(px % 128, i); x.lineTo(px % 128, i + 32); x.stroke(); } } }, { repeat: true }) })); flr.material.map.repeat.set(26, 14); flr.rotation.x = -PI / 2; flr.position.set(0, 0, 2); room.add(flr);
+  const wallTex = canvasTex(128, 128, (x, w, h) => { x.fillStyle = '#2b5a4a'; x.fillRect(0, 0, w, h); x.fillStyle = '#2f6652'; x.fillRect(0, 0, 64, h); x.fillStyle = 'rgba(255,230,160,.55)'; for (const [a, b] of [[32, 32], [96, 96]]) { x.beginPath(); x.moveTo(a, b - 9); x.lineTo(a + 7, b); x.lineTo(a, b + 9); x.lineTo(a - 7, b); x.fill(); } x.fillStyle = 'rgba(255,255,255,.35)'; for (const [a, b] of [[96, 32], [32, 96]]) { x.beginPath(); x.arc(a, b, 3.5, 0, TAU); x.fill(); } }, { repeat: true });
+  wallTex.repeat.set(30, 5); const wall = new THREE.Mesh(new THREE.PlaneGeometry(90, 20), new THREE.MeshLambertMaterial({ map: wallTex })); wall.position.set(0, 10, -10); room.add(wall);
+  const RB = new Batch(), RL = new Lights();
+  RB.box(90, 2.6, .3, 0, 1.3, -9.85, 0x6a3c1a); RB.box(90, .3, .45, 0, 2.7, -9.8, 0xf4ede0); RB.box(90, .35, .4, 0, 0.18, -9.8, 0xf4ede0);
+  RB.box(90, .5, .5, 0, 14.5, -9.75, 0xf4ede0);
+  /* fenêtre avec rideaux, vue sur les toits enneigés */
+  const winM = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 4.0), new THREE.MeshBasicMaterial({ map: canalViewTex() })); winM.position.set(-1.2, 6.6, -9.7); room.add(winM);
+  RB.box(6.8, .3, .5, -1.2, 8.7, -9.6, 0xf4ede0); RB.box(7.0, .3, .6, -1.2, 4.45, -9.55, 0xf4ede0); RB.box(.3, 4.3, .5, -4.6, 6.6, -9.6, 0xf4ede0); RB.box(.3, 4.3, .5, 2.2, 6.6, -9.6, 0xf4ede0); RB.box(.15, 4.1, .4, -1.2, 6.6, -9.6, 0xf4ede0);
+  for (const s of [-1, 1]) { RB.box(1.1, 5.2, .5, -1.2 + s * 3.7, 6.5, -9.4, 0xb3202a); RB.box(.35, 5.2, .45, -1.2 + s * 3.3, 6.5, -9.3, 0x8f1219); RB.sph(.3, -1.2 + s * 3.7, 3.7, -9.3, 0xffd76a, .5); }
+  /* guirlande de sapin + lumières sur le haut du mur */
+  for (let i = 0; i <= 26; i++) { const t = i / 26, x = -12 + t * 24, y = 11.9 - Math.sin(t * PI * 3) * .6 - Math.abs(Math.sin(t * PI * 3)) * .0; RB.sph(.36, x, y, -9.5, i % 2 ? 0x1f7a3f : 0x2b8a4c, .8); if (i % 3 === 1) RB.sph(.17, x, y - .3, -9.3, [0xd9232d, 0xffd76a, 0x5ab4ff][((i / 3) | 0) % 3]); RL.add(x, y + .15, -9.25, XMAS[i % 6]); }
+  /* cadre photo, étagère à bougies, horloge */
+  RB.box(2.2, 2.6, .2, -8.2, 7.2, -9.7, 0x6a3c1a); RB.box(1.8, 2.2, .1, -8.2, 7.2, -9.6, 0xe8d8b0); RB.sph(.5, -8.2, 6.8, -9.5, 0xf6f9ff); RB.sph(.36, -8.2, 7.6, -9.5, 0xf6f9ff); RB.cyl(.22, .1, -8.2, 8.0, -9.5, 0x1a1a1f); RB.cone(.06, .35, -8.2, 7.6, -9.2, 0xff7a1a, true);
+  RB.box(3.4, .24, .9, 5.8, 8.6, -9.3, 0x6a3c1a); for (const [x, h] of [[4.8, .9], [5.8, 1.3], [6.8, .8]]) { RB.cyl(.17, h, x, 8.72 + h / 2, -9.3, 0xfff3d6, true); RB.sph(.09, x, 8.8 + h, -9.3, 0xffd23a); RL.add(x, 8.9 + h, -9.3, 0xffd27a); }
+  /* sapin de Noël dans le coin et tas de cadeaux */
+  treeB(RB, RL, G.W > G.H * 1.1 ? 11 : 6.8, 0, -7.4, 8.2, { decor: true, n: 40, bulbs: 90 });
+  const gc = [0xd9232d, 0x2f8f4e, 0xf0deb0, 0x27407f]; for (const [x, z, s, c] of [[-7.4, -6.6, 1.5, 0], [-5.6, -7.2, 1.1, 1], [-8.4, -4.6, 1.2, 2], [6.0, -5.2, 1.2, 3], [10.2, -4.8, 1.4, 0]]) { RB.box(s, s * .8, s, x, s * .4, z, gc[c], .3); RB.box(s * 1.02, s * .82, s * .2, x, s * .4, z, 0xffd76a, .3); RB.box(s * .2, s * .82, s * 1.02, x, s * .4, z, 0xffd76a, .3); RB.sph(s * .22, x, s * .86, z, 0xffd76a, .7); }
+  /* tapis rond sous la table */
+  const rug = new THREE.Mesh(new THREE.CircleGeometry(1, 48), new THREE.MeshLambertMaterial({ map: canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#b3202a'; x.fillRect(0, 0, w, h); for (const r of [['#f6ead0', .9], ['#2f8f4e', .8], ['#f6ead0', .7], ['#b3202a', .6]]) { x.fillStyle = r[0]; x.beginPath(); x.arc(128, 128, 128 * r[1], 0, TAU); x.fill(); } x.fillStyle = '#f6ead0'; for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; x.beginPath(); x.arc(128 + Math.cos(a) * 112, 128 + Math.sin(a) * 112, 6, 0, TAU); x.fill(); } }) }));
+  rug.rotation.x = -PI / 2; rug.position.y = .03; scene.add(rug);
+  room.add(RB.build()); room.add(RL.build(.6, { maxPx: 22 }));
+  /* --- la table --- */
+  const table = new THREE.Group(); scene.add(table);
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(1, .5, 1), lamb(0x6a3c1a)); frame.position.y = TY - .25; table.add(frame);
+  const felt = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshLambertMaterial({ map: canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#1f5a3a'; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(255,255,255,.05)'; for (let i = 0; i < 16; i++) for (let j = 0; j < 16; j++) if ((i + j) % 2) x.fillRect(i * 16, j * 16, 16, 16); x.strokeStyle = '#e0b04a'; x.lineWidth = 6; x.strokeRect(10, 10, w - 20, h - 20); x.strokeStyle = 'rgba(224,176,74,.6)'; x.lineWidth = 2; x.strokeRect(22, 22, w - 44, h - 44); }) })); felt.rotation.x = -PI / 2; felt.position.y = TY + .015; table.add(felt);
+  const legs = []; for (let i = 0; i < 4; i++) { const l = new THREE.Mesh(new THREE.BoxGeometry(.7, TY - .3, .7), lamb(0x5a3418)); l.position.y = (TY - .3) / 2; table.add(l); legs.push(l); }
+  const tsh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: glowTex, color: 0x000000, transparent: true, opacity: .45, depthWrite: false })); tsh.rotation.x = -PI / 2; tsh.position.y = .06; table.add(tsh);
+  /* --- cartes --- */
+  const syms = []; for (let i = 0; i < NP; i++) syms.push(i, i); for (let i = syms.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [syms[i], syms[j]] = [syms[j], syms[i]]; }
+  const cards = [], tmat = (m) => m;
+  for (let i = 0; i < N; i++) {
+    const g = new THREE.Group(), inner = new THREE.Group(); g.add(inner);
+    const edge = new THREE.Mesh(new THREE.BoxGeometry(CW, .08, CH), lamb(0xfff3d6)); inner.add(edge);
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(CW * .975, CH * .975), new THREE.MeshBasicMaterial({ map: memBackTex() })); back.rotation.x = -PI / 2; back.position.y = .042; inner.add(back);
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(CW * .975, CH * .975), new THREE.MeshBasicMaterial({ map: memFaceTex(syms[i]) })); face.rotation.set(PI / 2, 0, PI); face.position.y = -.042; inner.add(face);
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffe08a, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 })); glow.scale.set(3.4, 3.4, 1); glow.position.y = .3; g.add(glow);
+    edge.userData.idx = i; scene.add(g);
+    cards.push({ i, sym: syms[i], g, inner, edge, glow, up: 0, tgt: 0, matched: false, pop: 0, home: new THREE.Vector3() });
   }
-  function win() { if (S.won) return; S.won = true; S.running = false; sera.pose = 'cheer'; sera.setExpr('big', 9); girl.pose = 'cheer'; girl.setExpr('happy', 9); Aud.sfx('win'); for (const g of S.items) { scene.remove(g); } S.items = []; Say.say('girl', 'Mmh… tu as gagné cette fois ! 🍪', girl.root, 2500, 2.9); resolve('win'); }
-  function lose() { if (S.over) return; S.over = true; S.running = false; sera.setExpr('open', 9); Aud.sfx('lose'); resolve('lose'); }
+  const fxs = []; /* petits éclats quand une paire est trouvée */
+  function burst(pos) { for (let k = 0; k < 10; k++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: pick([0xffe08a, 0xffffff, 0xff8aa0, 0x8affb0]), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); sp.scale.setScalar(.7); sp.position.copy(pos); scene.add(sp); const a = k / 10 * TAU; fxs.push({ sp, vx: Math.cos(a) * rnd(2, 4.2), vz: Math.sin(a) * rnd(2, 4.2), vy: rnd(3, 5.5), t: 0 }); } }
+  /* --- personnages --- */
+  const sera = makeSera(), girl = makeGirl(); scene.add(sera.root, girl.root); sera.pose = 'swing'; sera.setExpr('happy'); girl.pose = 'swing'; sera.root.rotation.y = PI; girl.root.rotation.y = 0;
+  /* --- disposition (portrait 4×5, paysage 5×4) --- */
+  const L = { cols: 4, rows: 5, tw: 9.4, td: 14.4, land: null };
+  function layout() {
+    const land = G.W > G.H * 1.1; if (land === L.land) return; L.land = land; L.cols = land ? 5 : 4; L.rows = land ? 4 : 5;
+    L.tw = L.cols * CW + (L.cols - 1) * GX + 1.5; L.td = L.rows * CH + (L.rows - 1) * GZ + 1.5;
+    frame.scale.set(L.tw + .6, 1, L.td + .6); felt.scale.set(L.tw, L.td, 1); tsh.scale.set(L.tw + 4, L.td + 4, 1); rug.scale.set(Math.max(L.tw, L.td) * .66, Math.max(L.tw, L.td) * .66, 1);
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b], k) => legs[k].position.set(a * (L.tw / 2 - .2), (TY - .3) / 2, b * (L.td / 2 - .2)));
+    for (const c of cards) { const col = c.i % L.cols, row = Math.floor(c.i / L.cols); c.home.set((col - (L.cols - 1) / 2) * (CW + GX), TY + .06, (row - (L.rows - 1) / 2) * (CH + GZ)); c.g.position.copy(c.home); }
+    sera.root.position.set(-2.4, 0, L.td / 2 + 1.9); girl.root.position.set(L.land ? 5.6 : 3.0, 0, -L.td / 2 - 3.4);
+    L.gz = girl.root.position.z;
+  }
+  const S = { running: false, won: false, t: 0, time: 0, started: false, pairs: 0, tries: 0, first: null, second: null, lock: 0, back: 0, miss: 0, dcd: 11, swap: null, cheer: 0, stars: 0, hop: 0, helpT: 0 };
+  let resolve; const done = new Promise(r => resolve = r);
+  function resize() {
+    cam.aspect = G.W / G.H; cam.fov = 50; layout(); const tv = Math.tan(cam.fov * PI / 360), th = tv * cam.aspect, pitch = L.land ? .72 : .8;
+    const d = Math.max((L.tw / 2 + .6) / th, (L.td * Math.sin(pitch) + (L.land ? 5.4 : 8.5)) / (2 * tv) / (L.land ? .95 : 1)); const T = new THREE.Vector3(0, 1.9, L.land ? 2.0 : .6);
+    cam.position.set(0, T.y + d * Math.sin(pitch), T.z + d * Math.cos(pitch)); cam.lookAt(T); cam.updateProjectionMatrix();
+  }
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  function cardAt(px, py) { ndc.set(px / G.W * 2 - 1, -(py / G.H) * 2 + 1); ray.setFromCamera(ndc, cam); const hit = ray.intersectObjects(cards.map(c => c.edge), false)[0]; return hit ? cards[hit.object.userData.idx] : null; }
+  function say(w, t, ms) { Say.say(w, t, w === 'me' ? sera.root : girl.root, ms || 2600, 2.6); }
+  function flip(c, up) { c.tgt = up ? 1 : 0; Aud.sfx('pop'); }
+  function press(c) {
+    if (!S.running || S.won || !c || c.matched || c.tgt === 1 || S.lock > 0 || S.swap) return false;
+    if (!S.started) S.started = true; flip(c, true);
+    if (!S.first) { S.first = c; return true; }
+    S.second = c; S.tries++; S.lock = 99;
+    setTimeout(() => evaluate(), 620); return true;
+  }
+  function evaluate() {
+    if (S.won) return; const a = S.first, b = S.second; if (!a || !b) return;
+    if (a.sym === b.sym) {
+      a.matched = b.matched = true; a.pop = b.pop = .6; S.pairs++; S.miss = 0; Aud.sfx('good'); Aud.sfx('star'); burst(a.g.position.clone().setY(TY + 1)); burst(b.g.position.clone().setY(TY + 1));
+      S.first = S.second = null; S.lock = .35; S.cheer = 1.1; sera.pose = 'cheer'; sera.setExpr('big', 1.1);
+      if (S.pairs >= NP) win(); else if (S.pairs === 1 || S.pairs === 5) say('me', pick(['Une paire ! 🎉', 'Je m\'en souvenais ! 😎', 'Trop fort ! 💪']), 1800);
+    } else {
+      S.miss++; Aud.sfx('bad'); sera.setExpr('open', .9); S.back = .75; S.lock = .75;
+      if (S.miss >= 2 && Math.random() < .6) { girl.setExpr('big', 1.4); girl.pose = 'cheer'; setTimeout(() => { if (!S.won) girl.pose = 'swing'; }, 900); say('girl', pick(['Hihi, raté ! 😂', 'Tu as oublié, hein ? 😜', 'C\'est pas ça du tout ! 🤭']), 1900); }
+    }
+  }
+  function win() {
+    if (S.won) return; S.won = true; S.running = false; sera.pose = 'cheer'; sera.setExpr('big', 9); girl.pose = 'cheer'; girl.setExpr('happy', 9); Aud.sfx('win');
+    for (const c of cards) { c.matched = true; c.tgt = 1; c.pop = .9 + c.i * .03; } say('girl', 'Mmh… pas mal, pour une fois ! 😏', 2400); setTimeout(() => resolve('win'), 900);
+  }
+  function distract() {
+    const k = Math.random(); const faceUp = cards.filter(c => !c.matched && c.tgt === 0);
+    if (k < .3) { girl.setExpr('big', 1.8); girl.pose = 'wave'; S.hop = .6; Aud.sfx('whoosh'); say('girl', pick(['Bouh ! Regarde ma grimace ! 😝', 'Hé Seraphou, regarde-moi ! 🤪', 'Bleeeh ! 😜']), 2200); setTimeout(() => { if (!S.won) girl.pose = 'swing'; }, 1900); }
+    else if (k < .55 && faceUp.length >= 4) {
+      say('girl', 'Mélange, mélange… 🌀', 1500); girl.pose = 'cheer'; setTimeout(() => { if (!S.won) girl.pose = 'swing'; }, 1500);
+      const pool = faceUp.slice().sort(() => Math.random() - .5), pairs = []; for (let i = 0; i + 1 < pool.length && pairs.length < 3; i += 2) pairs.push([pool[i], pool[i + 1]]);
+      S.swap = { t: 0, dur: 1.2, pairs }; Aud.sfx('whoosh'); setTimeout(() => { if (!S.won) say('girl', 'Je rigole : tout est à sa place ! 😜', 2200); }, 1700);
+    }
+    else if (k < .75) { girl.pose = 'point'; girl.setExpr('smug', 2.2); say('girl', 'Psst… je t\'aide : c\'est celle du milieu ! 😇', 1900); setTimeout(() => { if (!S.won) { say('girl', '…Ou pas ! Hihi 😈', 1700); girl.pose = 'swing'; } }, 2100); }
+    else if (k < .9) { girl.throwT = .5; say('girl', 'Prends ça ! ❄️', 1100); setTimeout(() => { if (S.running) splat(3); }, 700); }
+    else say('girl', pick(['Tu as déjà oublié où elle était ? 😏', 'Concentre-toi, Seraphou ! 🧠', 'Je compte les points, hein ! 😉']), 2300);
+  }
   const api = {
-    obj: 'Glisse ton doigt : attrape les bonnes gourmandises, évite les mauvaises !',
+    obj: 'Retourne deux cartes à la fois : retrouve toutes les paires !',
     mode: {
       scene, cam, resize,
-      handler: {
-        down(p) { setTx(p.x); }, move(p) { setTx(p.x); },
-        key() { }
-      },
+      handler: { down(p) { press(cardAt(p.x, p.y)); }, move() { }, up() { } },
       update(dt) {
-        S.t += dt;
-        if (Keys.ArrowLeft || Keys.KeyA || Keys.KeyQ) S.tx -= 11 * dt; if (Keys.ArrowRight || Keys.KeyD) S.tx += 11 * dt; S.tx = clamp(S.tx, -fieldHalf, fieldHalf);
-        const prevX = S.bx; S.bx = damp(S.bx, S.tx, 18, dt); const vx = (S.bx - prevX) / Math.max(dt, .001);
-        sera.root.position.x = S.bx; sera.root.rotation.y = clamp(vx * .03, -.35, .35); sera.update(dt, 0); sera.root.rotation.z = clamp(-vx * .012, -.12, .12);
-        const pop = panier.userData.pop || 0; panier.userData.pop = Math.max(0, pop - dt); panier.position.set(S.bx, 2.45 + Math.sin(S.t * 8) * .02 + pop * .5 + .25, .05); panier.scale.set(1 + pop * .6, 1 - pop * .5, 1 + pop * .6); panier.rotation.z = clamp(-vx * .02, -.2, .2);
-        if (S.running) {
-          S.timeLeft -= dt; if (S.timeLeft <= 0) { S.timeLeft = 0; lose(); }
-          S.spawn -= dt; if (S.spawn <= 0) { S.spawn = rnd(.5, .85) * (1 - Math.min(.25, S.t / 200)); const bad = Math.random() < (.3 + Math.min(.12, S.t / 250)); spawn(pick(bad ? G1_BAD : G1_GOOD), rnd(-fieldHalf, fieldHalf), topY()); }
-          S.gcd -= dt;
-          if (S.gcd <= 0) {
-            S.gcd = rnd(6, 8.5); girl.throwT = .5; girl.side = -girl.side; Aud.sfx('whoosh'); const gx = girl.root.position.x;
-            if (S.t > 14 && Math.random() < .35) { Say.say('girl', 'Attention… boule de neige ! ❄️', girl.root, 1200, 2.9); setTimeout(() => { if (S.running) splat(4); }, 900); }
-            else { Say.say('girl', pick(['Un petit cadeau pour toi ! 😈', 'Tiens, attrape ça ! 🧦', 'Miam, des légumes ! 🥬']), girl.root, 1700, 2.9); for (let i = 0; i < 3; i++) setTimeout(() => { if (S.running) spawn(pick(G1_BAD), gx, 3.4 + i * .5, (S.bx - gx) * rnd(.15, .35) + rnd(-.8, .8), rnd(1.2, 2.5)); }, 250 + i * 330); }
-            const tgt = fit.hh * 0; void tgt;
-          }
-          miniHud({ time: Math.ceil(S.timeLeft), a: '🍪 ' + S.count + '/' + TARGET, bar: S.count / TARGET });
+        S.t += dt; if (S.started && S.running) S.time += dt;
+        if (S.lock > 0 && S.lock < 90) { S.lock -= dt; if (S.back > 0) { S.back -= dt; if (S.back <= 0 && S.first && S.second) { flip(S.first, false); flip(S.second, false); S.first = S.second = null; } } }
+        if (S.running && !S.won) { S.dcd -= dt; if (S.dcd <= 0 && !S.first && !S.swap && S.lock <= 0) { S.dcd = rnd(11, 15); distract(); } }
+        if (S.cheer > 0) { S.cheer -= dt; if (S.cheer <= 0 && !S.won) sera.pose = 'swing'; }
+        /* mélange visuel (les cartes reviennent toutes à leur place) */
+        let sw = null; if (S.swap) { S.swap.t += dt; sw = S.swap; if (sw.t >= sw.dur) { S.swap = null; sw = null; } }
+        for (const c of cards) {
+          c.up = damp(c.up, c.tgt, 14, dt); const f = c.up, e = f * f * (3 - 2 * f); c.inner.rotation.z = e * PI; c.inner.position.y = Math.sin(clamp(f, 0, 1) * PI) * .9;
+          c.pop = Math.max(0, c.pop - dt); const pp = c.pop > 0 ? Math.sin(c.pop * 8) * c.pop * .5 : 0; c.g.position.copy(c.home); c.g.position.y = c.home.y + Math.max(0, pp); c.glow.material.opacity = c.matched ? .3 + Math.sin(S.t * 3 + c.i) * .08 : 0;
         }
-        const gx = girl.side * Math.min(hwAt - .9, 8.5); girl.root.position.x = damp(girl.root.position.x, gx, 4, dt); girl.root.position.z = 1.2; girl.root.rotation.y = girl.side > 0 ? -.45 : .45; girl.update(dt, 0);
-        for (let i = S.items.length - 1; i >= 0; i--) {
-          const g = S.items[i], u = g.userData; u.prev = u.y; u.y -= u.vy * dt; u.x += u.vx * dt; u.vy += (u.vy < 9 ? 3 : 0) * dt; if (u.x < -hwAt + .3 || u.x > hwAt - .3) u.vx *= -.7;
-          g.position.set(u.x, u.y, .3); g.rotation.z += u.rot * dt; g.rotation.y = Math.sin(S.t * 2 + i) * .3;
-          if (S.running && u.prev >= PAN_Y && u.y < PAN_Y && Math.abs(u.x - S.bx) < 1.05) { onCatch(g); continue; }
-          if (u.y < -.5) { scene.remove(g); S.items.splice(i, 1); }
-        }
-        if (S.shake > 0) { S.shake -= dt; cam.position.x = Math.sin(S.t * 60) * .12 * S.shake; } else cam.position.x = 0;
-        sera.root.position.y = 0;
+        if (sw) { const k = sw.t / sw.dur; for (const [a, b] of sw.pairs) { const m = k < .5 ? k * 2 : 1 - (k - .5) * 2, e = m * m * (3 - 2 * m), hop = Math.sin(clamp(k, 0, 1) * PI * 2) * .6; a.g.position.lerpVectors(a.home, b.home, e); b.g.position.lerpVectors(b.home, a.home, e); a.g.position.y += Math.abs(hop); b.g.position.y += Math.abs(hop); } }
+        for (let i = fxs.length - 1; i >= 0; i--) { const f = fxs[i]; f.t += dt; f.vy -= 9 * dt; f.sp.position.x += f.vx * dt; f.sp.position.z += f.vz * dt; f.sp.position.y += f.vy * dt; f.sp.material.opacity = clamp(1 - f.t / .9, 0, 1); if (f.t > .9) { scene.remove(f.sp); fxs.splice(i, 1); } }
+        sera.update(dt, 0); girl.update(dt, 0); S.hop = Math.max(0, S.hop - dt); girl.root.position.y = S.hop > 0 ? Math.abs(Math.sin(S.hop * 14)) * .5 : 0;
+        girl.root.rotation.y = damp(girl.root.rotation.y, 0, 6, dt); sera.root.rotation.y = PI + Math.sin(S.t * .8) * .08;
+        if (S.running || S.won) { const m = Math.floor(S.time / 60), s = Math.floor(S.time % 60); miniHud({ time: m + ':' + (s < 10 ? '0' : '') + s, a: '🃏 ' + S.pairs + '/' + NP + ' · 🎯 ' + S.tries }); }
       }
     },
-    begin() { S.running = true; Say.say('girl', 'Prêt à manger des légumes ? 😏', girl.root, 2200, 2.9); },
+    begin() { S.running = true; say('me', 'Concentration… 🧠', 1800); setTimeout(() => say('girl', 'Je vais te déconcentrer, tu verras ! 😈', 2600), 1800); },
     done, dispose() { Say.clear(); resetMiniHud(); }
   };
-  function setTx(px) { S.tx = clamp((px / G.W * 2 - 1) * hwAt, -fieldHalf, fieldHalf); }
-  resize(); S.bx = S.tx = 0; girl.root.position.x = girl.side * Math.min(hwAt - .9, 8.5);
-  api.win = win; api.S = S; api.sera = sera; api.girl = girl; api.TARGET = TARGET; api.spawn = spawn; api.cam = cam;
+  resize();
+  api.win = win; api.S = S; api.sera = sera; api.girl = girl; api.cam = cam; api.cards = cards; api.press = press; api.cardAt = cardAt; api.NP = NP;
   return api;
 }

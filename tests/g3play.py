@@ -13,15 +13,15 @@ with sync_playwright() as p:
     def scr(n): return pg.evaluate("(n)=>{ const g=__cur.items.find(g=>g.userData.it.name===n); const v=new THREE.Vector3(); g.userData.it.hb.getWorldPosition(v); v.project(__cur.cam); return [(v.x*.5+.5)*G.W, (-v.y*.5+.5)*G.H] }", n)
     def tap(n,wait=1500):
         x,y=scr(n); pg.mouse.move(x,y); pg.mouse.down(); pg.mouse.up(); pg.wait_for_timeout(wait)
-    def info(): return pg.evaluate("[__cur.S.seen.size, __cur.S.tmp, __cur.sM.room, Math.round(__cur.sM.x*10)/10, __cur.S.won, !!__cur.S.revealed]")
+    def info(): return pg.evaluate("[__cur.S.seen.size, __cur.sM.room, Math.round(__cur.sM.x*10)/10, __cur.S.won]")
     for n in ['tree','fridge','banana']:
         tap(n); print(n, info())
     pg.screenshot(path=f'shots/p3_a_{W}.png')
-    for n in ['curtain','gift']:
-        tap(n,1200); print(n, info())      # gift avant révélation : doit être ignoré -> lit ou rideau
+    for n in ['curtain']:
+        tap(n,1200); print(n, info())
     tap('ward',1000); pg.screenshot(path=f'shots/p3_ward_{W}.png'); pg.wait_for_timeout(1500); print('ward', info())
     pg.screenshot(path=f'shots/p3_b_{W}.png')
-    tap('bed',1200); print('bed', info()); pg.screenshot(path=f'shots/p3_bed_{W}.png')
+    pg.screenshot(path=f'shots/p3_bed_{W}.png', clip={'x':0,'y':max(0,H*0.45),'width':W,'height':H*0.5})
     tap('gift',1000); print('gift', info()); pg.screenshot(path=f'shots/p3_win_{W}.png')
     pg.wait_for_function("document.getElementById('scrCard').classList.contains('on')",timeout=20000); pg.screenshot(path=f'shots/p3_card_{W}.png'); print('card ok'); print(errs)
     b.close()

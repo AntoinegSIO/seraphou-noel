@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Seraphou en mission Noël</title>
-<meta name="claude:search" content="Jeu vidéo de Noël en 3D pour smartphone : on explore un Amsterdam enneigé aux canaux illuminés avec un petit personnage cartoon, on entre dans une boutique gourmande, un atelier de lutins et une maison mystérieuse, puis on fait une course de Noël. Quatre défis (attraper des gourmandises, sauver son pantalon, retrouver l'intrus, course) et une copine qui taquine. Aussi appelé jeu de Noël, aventure 3D, mini-jeux.">
+<meta name="claude:search" content="Jeu vidéo de Noël en 3D pour smartphone : on explore un Amsterdam enneigé aux canaux illuminés avec un petit personnage cartoon et sa copine farceuse. Quatre mini-jeux : le mémoire de Noël (paires de cartes), un Puissance 4 contre un robot, la maison mystérieuse (retrouver un cadeau caché) et le défi des gourmands (attraper des accessoires vert et blanc). Aussi appelé jeu de Noël, aventure 3D, mini-jeux.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0d1334">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -40,6 +40,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--navy);font-famil
 .bub{position:fixed;left:0;top:0;transform:translate(-50%,-100%);max-width:215px;padding:6px 11px 8px;border-radius:16px;background:#fff;color:#2b1a12;font-weight:600;font-size:15px;line-height:1.15;box-shadow:0 4px 12px #0006;text-align:center;will-change:transform;animation:pop .22s ease-out}
 .bub b{display:block;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:#d6336c;margin-bottom:1px}
 .bub.me b{color:#1c7ed6}
+.bub.bot{background:#d8fff6;color:#06343a;font-family:ui-monospace,Menlo,monospace;border:2px solid #19b8a6}
+.bub.bot b{color:#0a8f80}
+.bub.bot::after{border-top-color:#d8fff6}
+#diffSel{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9;display:flex;gap:6px;align-items:center;padding:5px 8px;border-radius:999px;background:#0a2630dd;border:2px solid #19b8a6;box-shadow:0 3px 10px #0007;pointer-events:auto}
+#diffSel.top{top:calc(176px + env(safe-area-inset-top,0px));bottom:auto}
+#diffSel span{font-size:13px;font-weight:700;color:#aef6ec;margin-right:2px}
+#diffSel button{font:inherit;font-weight:800;font-size:14px;padding:6px 11px;border-radius:999px;border:2px solid #19b8a6;background:#0d3a44;color:#d8fff6;cursor:pointer;touch-action:manipulation}
+#diffSel button.on{background:linear-gradient(#ffe27a,#f0a21c);color:#3a2418;border-color:#fff3b0}
 .bub::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
 @keyframes pop{from{opacity:0;scale:.6}to{opacity:1;scale:1}}
 .btn{font-family:inherit;font-weight:700;font-size:21px;letter-spacing:.02em;text-transform:uppercase;color:#fff3d6;padding:14px 30px;border-radius:999px;border:4px solid var(--gold);background:linear-gradient(#e83a42,#a4161e 60%,#8f1219);box-shadow:0 5px 0 #5c0b10,0 10px 22px #0008,inset 0 2px 0 #ff8c92;text-shadow:0 2px 0 #5c0b10;cursor:pointer;touch-action:manipulation}
@@ -97,7 +105,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--navy);font-famil
 #scrGift{align-items:center;justify-content:flex-end}#scrGift .card{max-width:min(46vw,400px);padding:14px 16px}#scrGift .ic{font-size:36px}
 #scrFinal{align-items:center}#scrFinal .fin{margin:0 auto 0 2vw;max-width:46vw;text-align:left}#scrFinal h1{font-size:clamp(24px,6vh,40px)}#scrFinal h2{font-size:clamp(18px,4.4vh,26px)}#scrFinal p{font-size:clamp(14px,3.6vh,19px)}
 .card{padding:14px 16px}.card .ic{font-size:36px}.card p{font-size:clamp(14px,3.8vh,18px)}.card h1{font-size:clamp(20px,6vh,30px)}.btn{padding:10px 22px;font-size:17px}
-#obj{top:calc(10px + var(--sat))}#hud.mg #obj{top:calc(10px + var(--sat))}#hud.mg #mini{top:calc(10px + var(--sat))}
+#obj{top:calc(10px + var(--sat))}#hud.mg #obj{top:calc(58px + var(--sat))}#hud.mg #mini{top:calc(10px + var(--sat))}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>

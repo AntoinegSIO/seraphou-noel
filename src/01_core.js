@@ -265,7 +265,7 @@ const Say = {
   list: [], _v: new THREE.Vector3(),
   say(who, text, anchor, ms, off) {
     this.list = this.list.filter(b => { if (b.who === who) { b.el.remove(); return false; } return true; });
-    const el = document.createElement('div'); el.className = 'bub ' + (who === 'girl' ? 'girl' : 'me'); el.innerHTML = '<b>' + (who === 'girl' ? GIRL : 'Seraphou') + '</b>' + text; $('bubs').appendChild(el);
+    const el = document.createElement('div'); el.className = 'bub ' + (who === 'girl' ? 'girl' : who === 'bot' ? 'bot' : 'me'); el.innerHTML = '<b>' + (who === 'girl' ? GIRL : who === 'bot' ? 'ROBO-NOËL' : 'Seraphou') + '</b>' + text; $('bubs').appendChild(el);
     const b = { who, el, anchor, until: G.time + (ms || 2800) / 1000, off: off === undefined ? 3.0 : off }; this.list.push(b); return b;
   },
   clear() { this.list.forEach(b => b.el.remove()); this.list = []; },
@@ -274,7 +274,7 @@ const Say = {
       const b = this.list[i]; if (G.time > b.until) { b.el.remove(); this.list.splice(i, 1); continue; }
       b.anchor.getWorldPosition(this._v); this._v.y += b.off; this._v.project(cam);
       if (this._v.z > 1) { b.el.style.display = 'none'; continue; } b.el.style.display = '';
-      const x = clamp((this._v.x * .5 + .5) * G.W, 100, G.W - 100), y = clamp((-this._v.y * .5 + .5) * G.H, 70, G.H - 10);
+      const x = clamp((this._v.x * .5 + .5) * G.W, 112, G.W - 112), y = clamp((-this._v.y * .5 + .5) * G.H, 70, G.H - 10);
       b.el.style.transform = 'translate(' + (x - 0) + 'px,' + y + 'px) translate(-50%,-100%)';
     }
   }
