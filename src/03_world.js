@@ -13,9 +13,9 @@ const BRIDGES = [{ x0: -3, x1: 3 }, { x0: 57, x1: 63 }];
 const COLL = [];
 const DOORS = [
   { id: 0, x: -27.5, z: 11.6, r: 3.3, name: 'Maison de Noël', ex: -27.5, ez: 8.6, sy: 1.57 },
-  { id: 1, x: 10, z: -11.4, r: 3.6, name: 'Atelier des robots', ex: 10, ez: -8.6 },
+  { id: 1, x: 10, z: -11.4, r: 3.6, name: 'Seras-tu me battre ?', ex: 10, ez: -8.6 },
   { id: 2, x: 60, z: MZ + 2.4, r: 3.3, name: 'Maison mystérieuse', ex: 60, ez: MZ + 5.4 },
-  { id: 3, x: 60, z: CZ - 4.5, r: 4.0, name: 'Défi des gourmands', ex: 60, ez: CZ - 8 }
+  { id: 3, x: 60, z: CZ - 4.5, r: 4.0, name: 'Es-tu un vrai fan de l\'ASSE ?', ex: 60, ez: CZ - 8 }
 ];
 function groundY(x, z) { for (const b of BRIDGES) if (x > b.x0 && x < b.x1 && z > -5 && z < 5) return Math.sin((z + 5) / 10 * PI) * .9; return 0; }
 function inWalk(x, z) { for (let i = 0; i < WALK.length; i++) { const r = WALK[i]; if (x >= r[0] && x <= r[2] && z >= r[1] && z <= r[3]) return true; } return false; }
@@ -235,7 +235,7 @@ function buildWorld() {
     // cheminée + cadeau géant sur le toit
     B.box(1.6, 3, 1.6, cx + 4.8, h + 3, cz - 5.5, 0x7a3a2e); B.box(1.9, .35, 1.9, cx + 4.8, h + 4.6, cz - 5.5, 0xf4f8ff);
     B.box(2.2, 1.8, 2.2, cx - 3.5, h + 2.9, cz - 4.2, 0xc8232c); B.box(2.3, 1.82, .5, cx - 3.5, h + 2.9, cz - 4.2, 0xffd76a); B.box(.5, 1.82, 2.3, cx - 3.5, h + 2.9, cz - 4.2, 0xffd76a); B.sph(.5, cx - 3.9, h + 4.1, cz - 4.2, 0xffd76a, .7); B.sph(.5, cx - 3.1, h + 4.1, cz - 4.2, 0xffd76a, .7);
-    const sign = signMesh('Atelier des robots', 8, 1.3, { bg: '#0d3a44', fg: '#8afaff', stroke: '#06222a', fs: 62, w: 640, h: 120 }); sign.position.set(cx, 4.75, cz + .5); sc.add(sign);
+    const sign = signMesh('Seras-tu me battre ?', 8, 1.3, { bg: '#0d3a44', fg: '#8afaff', stroke: '#06222a', fs: 56, w: 640, h: 120 }); sign.position.set(cx, 4.75, cz + .5); sc.add(sign);
     for (let i = 0; i < 20; i++)L.add(cx - 7 + i * .74, h - .2 + Math.sin(i / 19 * PI) * -.35, cz + .35, XMAS[i % XMAS.length]);
     for (let i = 0; i < 20; i++)L.add(cx - 7 + i * .74, 3.8 - Math.sin(i / 19 * PI) * .3, cz + .35, XMAS[(i + 2) % XMAS.length]);
     for (const s of [-1, 1]) { for (let i = 0; i < 8; i++)B.cyl(.15, .5, cx + s * 4, .3 + i * .5, cz + 1.6, i % 2 ? 0xffffff : 0xd9232d, true); B.sph(.32, cx + s * 4, 4.3, cz + 1.6, 0xd9232d); COLL.push({ x: cx + s * 4, z: cz + 1.6, r: .4 }); }
@@ -292,7 +292,7 @@ function buildWorld() {
     });
     const front = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: gt, color: 0xd8def5 })); front.position.set(cx, h / 2, cz - .02); front.rotation.y = PI; sc.add(front);
     for (let i = 0; i < 31; i++) L.add(cx - 9.6 + i * .64, 8.1 - Math.sin(i / 30 * PI) * .35, cz - .5, XMAS[i % XMAS.length]);
-    const sg = signMesh('DÉFI DES GOURMANDS', 9.6, 1.3, { bg: '#0a9a45', fg: '#ffffff', fs: 56, w: 640, h: 88, stroke: '#054a22' }); sg.position.set(cx, 7.1, cz - .6); sg.rotation.y = PI; sc.add(sg);
+    const sg = signMesh('ES-TU UN VRAI FAN DE L\'ASSE ?', 12.4, 1.3, { bg: '#0a9a45', fg: '#ffffff', fs: 52, w: 880, h: 92, stroke: '#054a22' }); sg.position.set(cx, 7.1, cz - .6); sg.rotation.y = PI; sc.add(sg);
   }
   /* --- sapin géant et marché sur la place --- */
   treeB(B, L, 0, 0, 19, 12, { decor: true, n: 46, bulbs: 120 }); COLL.push({ x: 0, z: 19, r: 2.4 });

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Seraphou en mission Noël</title>
-<meta name="claude:search" content="Jeu vidéo de Noël en 3D pour smartphone : on explore un Amsterdam enneigé aux canaux illuminés avec Seraphou et la farceuse Moon. Quatre mini-jeux : le mémoire de Noël (paires de cartes), un Puissance 4 contre Moon, la maison mystérieuse (retrouver un cadeau caché) et le défi des gourmands (attraper des accessoires vert et blanc). Aussi appelé jeu de Noël, aventure 3D, mini-jeux.">
+<meta name="claude:search" content="Jeu vidéo de Noël en 3D pour smartphone : on explore un Amsterdam enneigé aux canaux illuminés avec Seraphou et la farceuse Moon. Quatre mini-jeux : le mémoire de Noël (paires de cartes), un duel surprise contre Moon, la maison mystérieuse (retrouver un cadeau caché) et « Es-tu un vrai fan de l'ASSE ? » (attraper des accessoires vert et blanc). Aussi appelé jeu de Noël, aventure 3D, mini-jeux.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0d1334">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -88,7 +88,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--navy);font-famil
 #scrTitle{position:fixed;inset:0;z-index:15;background:var(--navy);overflow:hidden;transition:opacity .6s}
 #scrTitle.off{opacity:0;pointer-events:none}
 #scrTitle .tbg{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(20px) brightness(.5)}
-#scrTitle .tart{position:absolute;background-size:100% 100%}
+#scrTitle .tart{position:absolute}
+#scrTitle .tfall{position:absolute;inset:0;background-size:100% 100%;transition:opacity 1s}
+#scrTitle .tbg{transition:opacity 1s}
+#scrTitle.live{background:transparent}
+#scrTitle.live .tbg,#scrTitle.live .tfall{opacity:0}
+#scrTitle .tplate{position:absolute;display:block;pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 #scrTitle .tstart{position:absolute;border-radius:70px;cursor:pointer;animation:glow 1.5s infinite}
 @keyframes glow{0%{box-shadow:0 0 0 0 #ffd76a99}70%{box-shadow:0 0 0 26px #ffd76a00}100%{box-shadow:0 0 0 0 #ffd76a00}}
 #scrTitle canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -132,7 +137,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--navy);font-famil
 
 <section id="scrTitle">
   <div class="tbg" id="tBg"></div>
-  <div class="tart" id="tArt"></div>
+  <div class="tart" id="tArt">
+    <div class="tfall" id="tFall"></div>
+    <img class="tplate" id="tTop" alt="Seraphou en mission Noël. Quatre défis t'attendent… Quatre cadeaux sont à gagner. Es-tu prêt à relever la mission ?" style="left:9.563%;top:6.579%;width:81.828%;height:36.483%" src="data:image/webp;base64,{{TITLE_TOP}}">
+    <img class="tplate" id="tBtnImg" alt="" style="left:17.534%;top:78.648%;width:66.418%;height:13.756%" src="data:image/webp;base64,{{TITLE_BTN}}">
+  </div>
   <canvas id="tSnow"></canvas>
   <div class="tstart" id="tStart" role="button" aria-label="Commencer l'aventure"></div>
   <div id="tSound"><button id="tSnd">🔊</button><button id="tMus">🎵</button></div>

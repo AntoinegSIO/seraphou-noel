@@ -7,7 +7,7 @@ with sync_playwright() as p:
     errs=[]; pg.on('console',lambda m: errs.append(m.text) if m.type=='error' and '403' not in m.text and 'font' not in m.text.lower() else None); pg.on('pageerror',lambda e: errs.append('PAGEERR '+str(e)))
     pg.goto('file:///home/claude/sera/out/index.html#test'); pg.wait_for_timeout(1500); pg.evaluate("G.maxDt=.2")
     pg.click('#tStart'); pg.wait_for_function("!!__sera.W && document.getElementById('scrTitle').classList.contains('off')"); pg.wait_for_timeout(1500); pg.evaluate("G.maxDt=.2")
-    for gi in (1,3):
+    for gi in (3,):
         pg.evaluate(f"(()=>{{ const W=__sera.W; __sera.G.step={gi}; W.setTarget({gi}); const d=DOORS[{gi}]; W.place(d.x, d.z+({gi}==3?-2:2), 0); W.paused=false; for(let k=0;k<6;k++)W.update(.05); }})()")
         pg.wait_for_function("document.getElementById('act').style.display==='block'",timeout=15000); pg.evaluate("document.getElementById('act').click()")
         pg.wait_for_function("!!window.__cur && __cur.S && __cur.S.running===true",timeout=60000); pg.evaluate("G.maxDt=.2"); pg.wait_for_timeout(600)

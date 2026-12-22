@@ -46,14 +46,15 @@ with sync_playwright() as p:
         elif i==1:
             def posc(c): return ev("(c)=>{ const v=new THREE.Vector3(c-3, 5.6, .2); v.project(__cur.cam); return [(v.x*.5+.5)*G.W, (-v.y*.5+.5)*G.H] }", c)
             n=0
-            while n<30 and not ev("__cur.S.over"):
-                waitfor("__cur.S.turn==='player' || __cur.S.over",60)
-                if ev("__cur.S.over"): break
+            while n<150 and not ev("document.getElementById('scrCard').classList.contains('on')"):
+                waitfor("__cur.S.turn==='player' && !__cur.S.over || document.getElementById('scrCard').classList.contains('on')",60)
+                if ev("document.getElementById('scrCard').classList.contains('on')"): break
+                if ev("__cur.S.over"): pg.wait_for_timeout(300); continue
                 c=ev("__cur.best(5)")
                 if not ev(f"__cur.heights[{c}]<6"): c=next(k for k in range(7) if ev(f"__cur.heights[{k}]<6"))
                 x,y=posc(c); pg.mouse.move(x,y); pg.mouse.down(); pg.mouse.up(); n+=1; pg.wait_for_timeout(300)
                 if n==3: shot('g2_mid')
-            print('g2 moves', n, ev("__cur.S.winner"))
+            print('g2 moves', n, 'wins', ev("__cur.S.wins"))
         elif i==2:
             def tap(n,w=1100):
                 x,y=ev("(n)=>{ const g=__cur.items.find(g=>g.userData.it.name===n); const v=new THREE.Vector3(); g.userData.it.hb.getWorldPosition(v); v.project(__cur.cam); return [(v.x*.5+.5)*G.W, (-v.y*.5+.5)*G.H] }" , n)

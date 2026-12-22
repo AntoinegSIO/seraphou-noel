@@ -1,6 +1,6 @@
 'use strict';
 /* =====================================================================
-   Épreuve 2 : Puissance 4 contre MOON
+   Épreuve 2 : « Seras-tu me battre ? » — Puissance 4 contre MOON (3 manches à gagner)
    Vrai Puissance 4 (7 colonnes × 6 lignes) : SERAPHOU affronte MOON dans l'atelier
    d'une maison hollandaise décorée pour Noël. Un seul niveau (facile à intermédiaire) :
    Moon est une joueuse étourdie, qui s'améliore à peine et qui laisse sa chance au joueur.
@@ -109,7 +109,7 @@ function makeG2(opt) {
   for (const x of [-9.5, 9.5, -16, 16]) { B.cyl(.28, 11, x, 5.5, WZ + .5, 0x2a6a74, true); for (const y of [2, 5.5, 9]) B.cyl(.36, .3, x, y, WZ + .5, 0xffc83a, true); }
   B.box(120, .36, .36, 0, 11.0, WZ + .6, 0x2a6a74); for (const x of [-22, -12, 12, 22]) neon.sph(.34, x, 11.0, WZ + .62, 0x6af4ff);
   /* enseigne néon + guirlande de lumières */
-  const sign = signMesh('ATELIER DES ROBOTS', 8.6, 1.3, { bg: '#06222a', fg: '#7af6ff', stroke: '#06222a', border: '#3ee0d0', fs: 50, w: 640, h: 98 }); sign.position.set(0, 10.0, WZ + .35); scene.add(sign);
+  const sign = signMesh('SERAS-TU ME BATTRE ?', 8.6, 1.3, { bg: '#06222a', fg: '#7af6ff', stroke: '#06222a', border: '#3ee0d0', fs: 46, w: 640, h: 98 }); sign.position.set(0, 10.0, WZ + .35); scene.add(sign);
   for (const y0 of [18.7]) LT.line({ x: -14, y: y0, z: WZ + .5 }, { x: 14, y: y0 - .2, z: WZ + .5 }, 40, 1.4, XMAS);
   LT.line({ x: -26, y: 9.2, z: WZ + .6 }, { x: -5.5, y: 9.2, z: WZ + .6 }, 24, 1.2, XMAS); LT.line({ x: 5.5, y: 9.2, z: WZ + .6 }, { x: 26, y: 9.2, z: WZ + .6 }, 24, 1.2, XMAS);
   /* étagères avec petits robots et cadeaux, côtés */
@@ -145,7 +145,7 @@ function makeG2(opt) {
   const padS = mkPad(0xff5a64), padM = mkPad(0xffd84a);
   /* --- état --- */
   const b = new Int8Array(42), h = new Int8Array(7), discs = [];
-  const S = { running: false, won: false, over: false, t: 0, turn: 'player', fails: opt.fails !== undefined ? opt.fails : opt.easy ? 2 : 0, moves: 0, hover: -1, drop: null, think: 0, ai: -1, end: 0, line: null, winner: 0, wcd: 6, idle: 0, shake: 0, jig: 0, plays: 0, said: 0, grimT: 0, surpT: 0 };
+  const S = { running: false, won: false, over: false, t: 0, turn: 'player', fails: opt.fails !== undefined ? opt.fails : opt.easy ? 2 : 0, moves: 0, hover: -1, drop: null, think: 0, ai: -1, end: 0, line: null, winner: 0, wins: 0, lost: 0, round: 1, goal: 3, wcd: 6, idle: 0, shake: 0, jig: 0, plays: 0, said: 0, grimT: 0, surpT: 0 };
   const M = { think: false, hop: 0, pt: 0, stomp: 0, yaw: -.3, yawT: -.3, wave: 0, cheer: 0 }; S.L = moonLevel(S.fails);
   let resolve; const done = new Promise(r => resolve = r);
   const ghost = makeDisc(1); ghost.traverse(o => { if (o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = .55; } }); ghost.visible = false; ghost.position.z = DZ; scene.add(ghost);
@@ -168,7 +168,9 @@ function makeG2(opt) {
   const T = {
     hi: ['Prépare-toi à perdre, Seraphou ! 😏', 'Tu vas voir comment je joue ! 😏'],
     cocky: ['Je sens que ça va être pour moi… 😏', 'Alors, tu stresses un peu ? 😜'],
-    hurt: ['Hé ! Tu as bloqué mon plan ! 😤', 'Hmm… pas mal du tout. 🤨']
+    hurt: ['Hé ! Tu as bloqué mon plan ! 😤', 'Hmm… pas mal du tout. 🤨'],
+    pw: ['Pff… la prochaine manche sera pour moi ! 😤', 'Chance du débutant ! 😒'],
+    mw: ['Une de plus pour moi ! 😝', 'Facile ! On en refait une ? 😏']
   };
   /* petites bulles d'emoji au-dessus de Moon (animations plutôt que dialogues) */
   function fx(txt, who, dy) { const o = who === 'me' ? sera : girl, v = new THREE.Vector3(); o.root.getWorldPosition(v); v.y += dy || 2.4; const q = worldToScreen(v, cam); if (q.z < 1) floatText(txt, q.x, q.y); }
@@ -199,8 +201,10 @@ function makeG2(opt) {
     S.line = line; S.winner = p; S.over = true; S.end = 2.6; S.turn = 'over'; S.running = false; S.lineT = 0; M.think = false;
     for (const dd of discs) { dd.hi = line.includes(dd.idx); if (dd.hi) { const gs = new THREE.Sprite(glowM(0xffffff)); gs.scale.set(1.9, 1.9, 1); gs.position.z = .45; dd.m.add(gs); dd.gs = gs; } }
     if (p === 1) { /* Seraphou gagne : Moon fait semblant d'être vexée */
+      S.wins++; if (S.wins < S.goal) toast('Manche ' + S.wins + '/' + S.goal + ' gagnée ! 🎉', 2300);
       Aud.sfx('win'); sera.pose = 'cheer'; sera.setExpr('big', 9); girl.setExpr('angry', 99); M.stomp = 2.2; M.yawT = 1.9; setTimeout(() => { fx('💢', 'girl'); }, 300); setTimeout(() => { fx('😤', 'girl'); }, 1300); setTimeout(() => { M.yawT = 1.0; girl.setExpr('bad', 99); }, 1700);
     } else { /* Moon gagne : petite danse de la victoire */
+      S.lost++; S.L = moonLevel(S.fails + S.lost); toast('Manche pour Moon ! Il t\'en faut ' + (S.goal - S.wins) + ' 💪', 2300);
       Aud.sfx('lose'); girl.pose = 'cheer'; girl.setExpr('big', 99); M.cheer = 3; sera.setExpr('open', 9); M.yawT = -.7; setTimeout(() => fx('😝', 'girl'), 300);
     }
   }
@@ -208,10 +212,18 @@ function makeG2(opt) {
     if (!S.running || S.turn !== 'player' || !legal(c)) return false; startDrop(c, 1); S.plays++; return true;
   }
   function resetBoard() { b.fill(0); h.fill(0); for (const d of discs) scene.remove(d.m); discs.length = 0; S.moves = 0; S.turn = 'player'; S.running = true; S.end = 0; S.drop = null; S.idle = 0; M.think = false; girl.setExpr('happy', 0); }
+  /* fin d'une manche : 3 manches gagnées = victoire ; sinon le plateau est remis à zéro (le score est conservé) */
+  function nextRound() {
+    S.round++; S.over = false; S.fin = false; S.winner = 0; S.line = null; S.lineT = 0; S.saidCocky = 0; S.saidHurt = 0; S.hover = -1;
+    M.stomp = 0; M.cheer = 0; M.wave = 0; M.hop = 0; M.yawT = -.3; M.think = false; girl.root.position.y = 0; girl.root.rotation.z = 0;
+    girl.pose = 'swing'; sera.pose = 'swing'; girl.setExpr('happy', 0); sera.setExpr('happy', 0); resetBoard(); Aud.sfx('whoosh');
+    setTimeout(() => { if (S.running && S.turn === 'player') say('girl', pick(S.wins > S.lost ? T.pw : T.mw), 2400); }, 900);
+  }
+  function roundEnd() { if (S.winner === 1 && S.wins >= S.goal) { win(); return; } nextRound(); }
   function win() { if (S.won) return; S.won = true; S.running = false; S.over = true; resolve('win'); }
   function lose() { if (S.won) return; S.over = true; S.running = false; resolve('lose'); }
   const api = {
-    obj: 'Aligne 4 jetons avant Moon ! Touche une colonne.',
+    obj: 'Aligne 4 jetons avant Moon : 3 manches à gagner !',
     mode: {
       scene, cam, resize,
       handler: {
@@ -228,7 +240,7 @@ function makeG2(opt) {
         /* aperçu du jeton du joueur */
         if (S.running && S.turn === 'player' && S.hover >= 0) { ghost.visible = true; ghost.position.set(colX(S.hover), BY + BH / 2 + 1.5 + Math.sin(S.t * 8) * .12, DZ); } else if (!S.drop) ghost.visible = false;
         /* fin de partie : la ligne gagnante brille, on rend la main au récit */
-        if (S.over) { S.lineT = (S.lineT || 0) + dt; for (const dd of discs) { if (!dd.hi) continue; const k = 1 + .1 * Math.sin(S.lineT * 9 + dd.idx), sc = dd.p === S.winner ? k : 1; dd.m.scale.setScalar(sc); if (dd.gs) dd.gs.material.opacity = .55 + .35 * Math.sin(S.lineT * 9); } S.end -= dt; if (S.end <= 0 && !S.fin) { S.fin = true; S.winner === 1 ? win() : lose(); } }
+        if (S.over) { S.lineT = (S.lineT || 0) + dt; for (const dd of discs) { if (!dd.hi) continue; const k = 1 + .1 * Math.sin(S.lineT * 9 + dd.idx), sc = dd.p === S.winner ? k : 1; dd.m.scale.setScalar(sc); if (dd.gs) dd.gs.material.opacity = .55 + .35 * Math.sin(S.lineT * 9); } S.end -= dt; if (S.end <= 0 && !S.fin) { S.fin = true; roundEnd(); } }
         /* animations de Moon */
         sera.update(dt, 0); girl.update(dt, 0);
         M.hop = Math.max(0, M.hop - dt); M.pt = Math.max(0, M.pt - dt); M.stomp = Math.max(0, M.stomp - dt); M.cheer = Math.max(0, M.cheer - dt); M.wave = Math.max(0, M.wave - dt);
@@ -240,7 +252,7 @@ function makeG2(opt) {
         sera.root.rotation.y = .3 + Math.sin(S.t * .9) * .06; padS.material.opacity = .45 + .2 * Math.sin(S.t * 3); padM.material.opacity = .45 + .2 * Math.sin(S.t * 3 + 1.6);
         /* si Seraphou traîne, Moon s'impatiente (geste + petit sablier, sans texte) */
         if (S.running && S.turn === 'player') { S.idle += dt; if (S.idle > 13) { S.idle = 0; M.wave = 1.6; girl.setExpr('smug', 1.8); fx('⏳', 'girl'); } }
-        if (S.running || S.over) miniHud({ a: S.turn === 'moon' ? '🟡 Moon réfléchit…' : S.turn === 'over' ? (S.winner === 1 ? '🔴 Gagné !' : '🟡 Perdu…') : '🔴 À toi !' });
+        if (S.running || S.over) miniHud({ a: S.turn === 'moon' ? '🟡 Moon réfléchit…' : S.turn === 'over' ? (S.winner === 1 ? '🔴 Gagné !' : '🟡 Perdu…') : '🔴 À toi !', b: '🏆 ' + S.wins + '/' + S.goal });
       }
     },
     begin() { S.running = true; setTimeout(() => { if (S.running) { say('girl', pick(T.hi), 2800, { force: true }); girl.setExpr('smug', 2.4); M.wave = 1.4; } }, 500); },

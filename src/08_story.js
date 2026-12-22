@@ -3,7 +3,7 @@
    Déroulé de l'aventure : accueil, monde, épreuves, cadeaux, final
    ===================================================================== */
 let introT = [], W = null, worldReady = false, busy = false, pendingStart = false, started = false;
-const OBJ = ['Direction la maison de Noël : une partie de mémoire t\'attend 🧠', 'Rends-toi à l\'atelier : Moon te défie au Puissance 4 ! 🔴🟡', 'Trouve la maison mystérieuse 🔎', 'Rejoins la place de Noël, c\'est le dernier défi ! 💚'];
+const OBJ = ['Direction la maison de Noël : une partie de mémoire t\'attend 🧠', 'Direction « Seras-tu me battre ? » : Moon t\'attend ! 😏', 'Trouve la maison mystérieuse 🔎', 'Dernier défi sur la place de Noël : « Es-tu un vrai fan de l\'ASSE ? » 💚'];
 const FACT = [makeG1, makeG2, makeG3, makeG4];
 const VICT = [
   { icon: '🧠', title: 'PAS MAL SERAPHOU !', lines: ['Tu as une sacrée mémoire !', 'Première mission réussie. Une surprise t\'attend !'], btn: 'CONTINUER L\'AVENTURE' },
@@ -29,15 +29,13 @@ const GIFT_LINES = [
 /* ------------------------------------------------------------------ */
 const TBTN = { x: 205, y: 1350, w: 557, h: 173 };
 function layoutTitle() {
-  const img = $('tImg'); if (!img || !img.naturalWidth) return;
-  const iw = img.naturalWidth, ih = img.naturalHeight, w = innerWidth, h = innerHeight;
-  const cover = w / h < (iw / ih) * 1.12, sc = cover ? Math.max(w / iw, h / ih) : Math.min(w / iw, h / ih), dw = iw * sc, dh = ih * sc, ox = (w - dw) / 2, oy = (h - dh) / 2;
-  const art = $('tArt'); if (!art.dataset.set) { art.dataset.set = 1; art.style.backgroundImage = 'url(' + img.src + ')'; $('tBg').style.backgroundImage = 'url(' + img.src + ')'; }
-  art.style.left = ox + 'px'; art.style.top = oy + 'px'; art.style.width = dw + 'px'; art.style.height = dh + 'px';
-  const b = $('tStart'); b.style.left = (ox + TBTN.x * sc) + 'px'; b.style.top = (oy + TBTN.y * sc) + 'px'; b.style.width = (TBTN.w * sc) + 'px'; b.style.height = (TBTN.h * sc) + 'px'; b.style.borderRadius = (TBTN.h * sc / 2) + 'px';
-  const cv = $('tSnow'); cv.width = w; cv.height = h;
+  const art = $('tArt'); if (!art) return; const bx = titleBox();
+  if (!art.dataset.set) { const img = $('tImg'); art.dataset.set = 1; $('tFall').style.backgroundImage = 'url(' + img.src + ')'; $('tBg').style.backgroundImage = 'url(' + img.src + ')'; }
+  art.style.left = bx.ox + 'px'; art.style.top = bx.oy + 'px'; art.style.width = bx.dw + 'px'; art.style.height = bx.dh + 'px';
+  const b = $('tStart'), sc = bx.sc, ox = bx.ox, oy = bx.oy; b.style.left = (ox + TBTN.x * sc) + 'px'; b.style.top = (oy + TBTN.y * sc) + 'px'; b.style.width = (TBTN.w * sc) + 'px'; b.style.height = (TBTN.h * sc) + 'px'; b.style.borderRadius = (TBTN.h * sc / 2) + 'px';
+  const cv = $('tSnow'); cv.width = bx.w; cv.height = bx.h;
 }
-const TitleFx = { on: true, flakes: [], init() { for (let i = 0; i < 70; i++) this.flakes.push({ x: Math.random(), y: Math.random(), r: rnd(1.2, 3.6), v: rnd(.03, .09), p: rnd(0, 6) }); this.loop(); }, loop() { if (!this.on) return; const cv = $('tSnow'), x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height); x.fillStyle = 'rgba(255,255,255,.85)'; const t = performance.now() / 1000; for (const f of this.flakes) { f.y += f.v / 60; if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); } x.beginPath(); x.arc((f.x + Math.sin(t * .6 + f.p) * .02) * cv.width, f.y * cv.height, f.r, 0, TAU); x.fill(); } requestAnimationFrame(() => this.loop()); } };
+const TitleFx = { on: true, flakes: [], init() { for (let i = 0; i < 44; i++) this.flakes.push({ x: Math.random(), y: Math.random(), r: rnd(1.2, 3.6), v: rnd(.03, .09), p: rnd(0, 6) }); this.loop(); }, loop() { if (!this.on) return; const cv = $('tSnow'), x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height); x.fillStyle = 'rgba(255,255,255,.85)'; const t = performance.now() / 1000; for (const f of this.flakes) { f.y += f.v / 60; if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); } x.beginPath(); x.arc((f.x + Math.sin(t * .6 + f.p) * .02) * cv.width, f.y * cv.height, f.r, 0, TAU); x.fill(); } requestAnimationFrame(() => this.loop()); } };
 function refreshTitle() { const s = loadGame(); const prog = s && s.step > 0; $('tReset').style.display = prog ? 'block' : 'none'; $('tStars').textContent = '⭐ ' + (s ? s.stars : 0); }
 
 /* ------------------------------------------------------------------ */
@@ -156,23 +154,23 @@ async function finalScene() {
 /* ------------------------------------------------------------------ */
 /* Démarrage                                                            */
 /* ------------------------------------------------------------------ */
-async function showTitle() { G.active = null; G.handler = null; setHud(false); Say.clear(); $('scrTitle').classList.remove('off'); TitleFx.on = true; TitleFx.loop(); started = false; refreshTitle(); layoutTitle(); await fadeIn(600); }
+async function showTitle() { G.active = null; G.handler = null; setHud(false); Say.clear(); $('scrTitle').classList.remove('off'); TitleFx.on = true; TitleFx.loop(); started = false; refreshTitle(); layoutTitle(); titleShow(); await fadeIn(600); }
 async function startAdventure() {
   if (started) return; started = true; Aud.init(); Aud.startMusic(); Aud.sfx('click');
   if (!worldReady) { pendingStart = true; return; }
   launch();
 }
 async function launch() {
-  pendingStart = false; busy = true; $('scrTitle').classList.add('off'); TitleFx.on = false; await wait(550); await fadeOut(300);
+  pendingStart = false; busy = true; $('scrTitle').classList.add('off'); TitleFx.on = false; await wait(550); await fadeOut(300); titleHide();
   const s = loadGame(); if (s && s.step < 4) { G.step = s.step; G.stars = s.stars || 0; } else { G.step = 0; G.stars = 0; }
   enterWorld(G.step === 0); await fadeIn(700); busy = false;
 }
 (function boot() {
-  const img = $('tImg'); if (img.complete && img.naturalWidth) layoutTitle(); else img.onload = layoutTitle;
+  layoutTitle(); const img = $('tImg'); if (!img.complete) img.onload = layoutTitle;
   bindSound(); fitRenderer(); requestAnimationFrame(frame); TitleFx.init(); refreshTitle();
   $('tStart').onclick = startAdventure;
   $('tReset').onclick = () => { clearGame(); refreshTitle(); Aud.init(); Aud.sfx('click'); };
   fadeIn(700);
-  setTimeout(() => { try { W = buildWorld(); worldReady = true; } catch (e) { console.error(e); } if (pendingStart) launch(); }, 80);
+  setTimeout(() => { try { W = buildWorld(); worldReady = true; titleShow(); } catch (e) { console.error(e); } if (pendingStart) launch(); }, 80);
   window.__sera = { G, get W() { return W; }, runStep, enterWorld, giftInterlude, finalScene, makeG1, makeG2, makeG3, makeG4, setMode, startAdventure };
 })();
