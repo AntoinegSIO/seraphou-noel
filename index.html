@@ -1539,7 +1539,7 @@ function c4Pick(b, h, p, depth, rand) {
 /* Moon joue comme une joueuse pressée : elle voit presque toujours un coup gagnant, bloque
    seulement de temps en temps, joue souvent un peu au hasard et tombe dans les pièges.
    `fails` = nombre de manches déjà perdues : elle devient de plus en plus étourdie. */
-function moonLevel(fails) { return fails <= 0 ? { win: .8, block: .5, rand: .38, trap: .6 } : fails === 1 ? { win: .7, block: .38, rand: .45, trap: .45 } : { win: .5, block: .22, rand: .55, trap: .3 }; }
+function moonLevel(fails) { return fails <= 0 ? { win: .9, block: .7, rand: .27, trap: .75, look: .4 } : fails === 1 ? { win: .8, block: .55, rand: .36, trap: .55, look: .25 } : { win: .65, block: .38, rand: .46, trap: .4, look: .12 }; }
 function moonPick(b, h, L) {
   const legal = C4_ORDER.filter(c => h[c] < 6); if (!legal.length) return -1;
   const wins = [], blocks = [], poison = [];
@@ -1552,6 +1552,7 @@ function moonPick(b, h, L) {
   if (wins.length && Math.random() < L.win) return wins[0];
   if (blocks.length && Math.random() < L.block) return blocks[0];
   let cand = legal; if (poison.length && Math.random() < L.trap) { const ok = legal.filter(c => !poison.includes(c)); if (ok.length) cand = ok; }
+  if (!wins.length && Math.random() < L.look) { const lc = c4Pick(b, h, 2, 3, 0); if (lc >= 0 && cand.includes(lc)) return lc; }
   if (Math.random() < L.rand) { const wt = [1, 2, 3, 4, 3, 2, 1]; let tot = 0; for (const c of cand) tot += wt[c]; let r = Math.random() * tot; for (const c of cand) { r -= wt[c]; if (r <= 0) return c; } return cand[0]; }
   let best = -1e9, bs = []; for (const c of cand) { const i = h[c] * 7 + c; b[i] = 2; const v = c4Eval(b, 2) + Math.random() * 4; b[i] = 0; if (v > best) { best = v; bs = [c]; } }
   return bs[0];
